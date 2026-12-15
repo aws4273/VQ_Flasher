@@ -16,6 +16,11 @@ to an image offline.
 >
 > You always work on **your own** backup, read from **your own** ECU, first. New to the words? See [Jargon, briefly](#jargon-briefly) at the bottom.
 
+> **Support this work.** Developing and maintaining these tools isn't fast, free, or easy. If you
+> find them useful, donations are appreciated — **[paypal.me/AL3C4274](https://www.paypal.me/AL3C4274)**.
+> Donations support development only; they do **not** grant any commercial rights or license (see
+> [LICENSE](LICENSE)).
+
 ## How you can help
 
 I can build definitions for you from a **full `.bin` read**. The best way to help is to send one
