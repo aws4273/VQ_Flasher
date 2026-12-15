@@ -1,0 +1,17 @@
+# Runtime data created per-user — not published
+backups/
+logs/
+settings.json
+VQ_Flasher.lnk
+
+# ECU images / firmware — never commit
+*.bin
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS cruft
+Thumbs.db
+.DS_Store

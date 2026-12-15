@@ -1,0 +1,45 @@
+VQ_Flasher License
+Based on the MIT License, with a non-commercial restriction.
+
+Copyright (c) 2026 aws4273
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and its associated documentation (the "Software"), to use, copy,
+modify, merge, publish, and distribute the Software for NON-COMMERCIAL purposes
+only, and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+1. Attribution. The above copyright notice and this entire permission and license
+   notice shall be included in all copies or substantial portions of the Software.
+
+2. Non-commercial use only. The Software, in whole or in part, and any modified or
+   derivative versions of it, may NOT be used for commercial purposes. "Commercial
+   purposes" includes, without limitation: sale of the Software; licensing it for a
+   fee; bundling it with a paid product or service; and any use intended for or
+   resulting in commercial advantage, monetary compensation, or profit. Charging a
+   customer to read, flash, or tune a vehicle with the Software is a commercial use.
+
+3. No commercial derivation. The Software, in whole or in part, may NOT be used as a
+   reference, source, or basis to create, train, develop, or generate any commercial
+   tool, software, product, or service that is sold, licensed for a fee, or otherwise
+   offered for commercial advantage or profit.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ADDITIONAL DISCLAIMER OF LIABILITY. VQ_Flasher reads from and writes to a motor-
+vehicle engine control unit (ECU). A failed, interrupted, or incorrect write can
+leave the ECU unable to start the engine; a changed calibration can damage the
+engine, transmission, or other components; and either can make the vehicle unsafe.
+Use of the Software may also violate emissions, safety, warranty, or other laws and
+regulations, and may void manufacturer warranties. THE SOFTWARE IS FOR OFF-ROAD AND
+COMPETITION USE ONLY. You use it entirely AT YOUR OWN RISK and are solely responsible
+for keeping a verified backup, for any consequence of its use, and for compliance
+with all applicable laws and regulations. This project is not affiliated with,
+authorized by, or endorsed by Nissan Motor Co., Ltd., Renesas Electronics, or any
+other company; product and company names are used only to identify compatible
+vehicles and hardware.
