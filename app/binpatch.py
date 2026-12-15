@@ -20,7 +20,7 @@ Patch file schema (JSON):
   "version": "1",                        # bump when the patch changes (optional)
   "description": "...",
   "created": "2026-12-02",
-  "target":  { "size": 1048576, "require_app_magic": true },
+  "target":  { "size": 1048576, "require_app_magic": true, "cal_ids": ["19BE2A"] },
   "fix_checksums": true,
   "segments": [
     { "addr": 974576, "name": "wrapper (EB15)", "data_b64": "...", "owned": true },
@@ -29,6 +29,11 @@ Patch file schema (JSON):
     ...
   ]
 }
+
+target.cal_ids (optional): the calibrations the patch was built for. Its addresses are
+that calibration's, so the base image's ECU ID (0x8204, stored twice) must start with one
+of these, else the whole apply is REFUSED - also with force=True, and also when the base
+carries no trustworthy ECU ID. A patch without cal_ids is not checked (older files).
 
 Per-segment guard (checked against the base bytes `cur` where the segment lands,
 only when `cur` != the new data; if `cur` == data the segment is "already-present"
@@ -230,6 +235,15 @@ def apply_patch(base, patch, force=False):
         raise PatchError("base is %d bytes; this patch targets %d bytes" % (len(base), size))
     if tgt.get("require_app_magic") and not ecu_profile.Firmware(base).app_magic_ok():
         raise PatchError("base APP_MAGIC invalid - not a bootable image; refusing to patch")
+    base_id = ecu_profile.image_ecu_id(base)
+    cal_ids = [ecu_profile.norm_cal_id(c) for c in (tgt.get("cal_ids") or []) if str(c).strip()]
+    if cal_ids:                                  # never overridden by force: the addresses belong to these only
+        if not base_id:
+            raise PatchError("this patch is for %s only, and the image carries no readable Cal ID "
+                             "(0x8204); refusing to patch" % " / ".join(cal_ids))
+        if not any(ecu_profile.norm_cal_id(base_id).startswith(c) for c in cal_ids):
+            raise PatchError("this patch is for %s only; the image is %s. Use the patch made for %s "
+                             "(nothing written)" % (" / ".join(cal_ids), base_id, base_id[:6]))
 
     # bounds + overlap before writing anything
     for i, s in enumerate(patch["segments"]):
@@ -279,6 +293,8 @@ def apply_patch(base, patch, force=False):
         "patch_id": patch.get("id"),
         "patch_name": patch.get("name", "(unnamed patch)"),
         "patch_version": patch.get("version"),
+        "patch_cal_ids": cal_ids,
+        "base_cal_id": base_id,
         "segments": seg_report,
         "data_changed_bytes": data_changed,
         "total_changed_bytes": sum(1 for i in range(len(out)) if out[i] != base[i]),
@@ -331,6 +347,8 @@ def format_report(report):
     if report.get("patch_version"):
         name += "  (v%s)" % report["patch_version"]
     lines.append("patch:  %s" % name)
+    if report.get("patch_cal_ids"):
+        lines.append("for:    %s   (image: %s)" % (" / ".join(report["patch_cal_ids"]), report.get("base_cal_id")))
     for s in report["segments"]:
         lines.append("  %-13s %-30s @0x%05X  %d bytes"
                      % (s["status"], s["name"][:30], s["addr"], s["len"]))
@@ -489,6 +507,37 @@ def selftest():
     out_f, r_f = apply_patch(bad, p1, force=True)
     assert r_f["forced"] == ["hook"], "force should flag the hook segment"
 
+    # Cal ID guard: the image's ECU ID must start with one of target.cal_ids, force or not
+    idb = bytearray(base)
+    idb[ecu_profile.ECU_ID_ADDR:ecu_profile.ECU_ID_ADDR + 2 * ecu_profile.ECU_ID_LEN] = b"19BE2A00000" * 2
+    idbase = ecu_profile.patch_checksums(idb)
+    good_id = ecu_profile.image_ecu_id(idbase)
+    assert good_id == "19BE2A00000", good_id
+    def idpatch(ids):
+        return load_patch_dict({"format": "VQ_BinPatch/1", "id": "t", "version": "c",
+                                "target": {"size": ecu_profile.ROM_SIZE, "cal_ids": ids},
+                                "segments": [{"addr": 0x13CF8, "name": "p", "data_b64": enc(b"\x01\x02"),
+                                              "owned": True}]})
+    out_c, r_c = apply_patch(idbase, idpatch(["19be2a"]))       # matched on the leading characters, any case
+    assert r_c["base_cal_id"] == good_id and out_c[0x13CF8:0x13CFA] == b"\x01\x02"
+    apply_patch(idbase, idpatch(["1CM31C", "19BE2A"]))           # any listed calibration accepts
+    for f in (False, True):
+        try:
+            apply_patch(idbase, idpatch(["1CM31C"]), force=f)
+        except PatchError:
+            pass
+        else:
+            raise AssertionError("expected Cal ID refusal (force=%s)" % f)
+    blank = bytearray(idbase); blank[ecu_profile.ECU_ID_ADDR:ecu_profile.ECU_ID_ADDR + 2 * ecu_profile.ECU_ID_LEN] = \
+        b"\xFF" * (2 * ecu_profile.ECU_ID_LEN)
+    try:
+        apply_patch(bytes(blank), idpatch(["19BE2A"]))
+    except PatchError:
+        pass
+    else:
+        raise AssertionError("expected refusal: no readable Cal ID")
+    apply_patch(bytes(blank), idpatch([]))      # no cal_ids in the patch: not checked (older files)
+
     # overlap guard (generator bug)
     try:
         load_patch_dict({"format": "VQ_BinPatch/1", "target": {"size": ecu_profile.ROM_SIZE},
@@ -516,7 +565,7 @@ def selftest():
     print("binpatch self-test OK: clean apply + idempotent re-apply + in-place upgrade "
           "(grown/changed/added segments) + preserve-tuned-CAL + preserve_if (re-packed CAL) "
           "+ owned/expect/range/force "
-          "+ overlap/size/bounds guards")
+          "+ Cal ID guard (wrong / unreadable ID refused, even forced) + overlap/size/bounds guards")
 
 
 if __name__ == "__main__":

@@ -119,6 +119,8 @@ Only an SH7058 chip is read; any other chip is refused so a backup is never cut 
 1. **Base image** (your current tune — never changed). 2. **Patch file** (`.vqpatch`).
 3. **Apply patch** → result saved beside the base as `<name>_Patched.bin`, all checksums
 corrected. A patch that changes program code must be written with **Write full**.
+Each patch is made for one calibration (the report names it): an image with a different Cal ID,
+or none readable, is refused — **Force** does not override that. Use the patch for your calibration.
 
 ## Settings page
 
