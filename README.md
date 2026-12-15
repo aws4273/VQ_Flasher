@@ -9,14 +9,49 @@ to an image offline.
 > the vehicle unsafe, and can be illegal on public roads. Keep a verified backup and use
 > entirely at your own risk — see [LICENSE](LICENSE).
 
+> **New to this?** Three repos work together for the Nissan VQ40DE V6 ECU — use them in order:
+> 1. **VQ_Flasher** (you are here) — connect to the ECU, read codes, and **back up your stock tune**. *Start here.*
+> 2. **[VQ_Definitions](https://github.com/aws4273/VQ_Definitions)** — open that backup in TunerPro to view and edit the tune.
+> 3. **[VQ_Patch](https://github.com/aws4273/VQ_Patch)** — add extra features (high idle, rev-match, …) to your image.
+>
+> You always work on **your own** backup, read from **your own** ECU, first. New to the words? See [Jargon, briefly](#jargon-briefly) at the bottom.
+
+## How you can help
+
+I can build definitions for you from a **full `.bin` read**. The best way to help is to send one
+from an ECU that doesn't have a definition yet. To get your ECU added:
+
+1. On the **ECU** page, run **ECU Info**, then do a **full 1 MB read** — it saves a backup
+   `.bin` automatically (in `backups/`, named `<ECU>_backup_<date>.bin`).
+2. Click **Save…** under the Output panel to save that session's log to a file.
+3. **Zip both files** — the backup `.bin` and the saved log — and email them to
+   **aws427301@gmail.com**.
+
+Only send a read of **your own** vehicle, and don't post it publicly — a stock `.bin` contains
+your **VIN**, which is why it goes by email rather than an Issue.
+
+For questions or problems, open an [Issue](../../issues) and include your **Cal ID** — but please
+don't attach `.bin` files there.
+
+No warranty and no guaranteed response — this is a hobby project shared as is.
+
 ## Quick start
 
 1. Install a **32-bit J2534 adapter driver** and **32-bit Python 3** (see [Hardware](#hardware)).
 2. Double-click **`VQ_Flasher.bat`**.
 3. **Settings → pick your adapter → Link test.** Then, on the **ECU** page, **ECU Info**.
 
+> **Vehicle setup:** for **both reading and writing**, the key must be **ON with the engine OFF
+> (not running)**. Keep the voltage stable with a **battery charger/maintainer** — essential during
+> a write, since the engine isn't running to charge the battery.
+
 Before your first write, use **Read** to back up your own ECU. Make sure to save the stock bin and set it to read only. Full step-by-step:
 [`docs/FLASHER_USER_GUIDE.md`](docs/FLASHER_USER_GUIDE.md).
+
+> **Getting the files:** use the green **Code → Download ZIP** button and extract the **whole**
+> folder (the app needs all of it). If Windows blocks `VQ_Flasher.bat` with "Windows protected
+> your PC," click **More info → Run anyway** — or right-click the ZIP → **Properties → Unblock**
+> before extracting.
 
 ## What it does
 
@@ -41,6 +76,10 @@ with a **32-bit Windows driver**, connected **over USB**.
 > **unreliable** for the sustained reads and writes this tool performs — a dropped link
 > mid-write is exactly what you want to avoid.
 
+> **No adapters listed in Settings?** Your J2534 driver is almost certainly **64-bit only** —
+> install the adapter's **32-bit** driver so it matches 32-bit Python. The adapter dropdown stays
+> empty until a 32-bit driver is registered.
+
 **Suggested adapters:**
 
 - Any mainstream USB J2534 interface (e.g. Tactrix OpenPort 2.0, GODIAG GT101, or similar).
@@ -50,8 +89,13 @@ with a **32-bit Windows driver**, connected **over USB**.
   J2534 driver. VQ_Flasher already handles this bridge's CAN-ID format. (Use the USB link,
   not the wireless one.)
 
-**Also needed:** 32-bit Python 3 (nothing else to install; there is no packaged `.exe`),
-and a battery charger on the vehicle for writing.
+**Also needed:** **32-bit Python 3** and a battery charger on the vehicle for writing.
+There is no packaged `.exe` — the tool runs from source. Install Python from
+[python.org](https://www.python.org/downloads/windows/): pick the **Windows installer (32-bit /
+x86)**, *not* the default 64-bit one, and leave both **"py launcher"** and the default
+**"tcl/tk and IDLE"** option ticked. The launcher is how `VQ_Flasher.bat` finds the right Python
+(a 64-bit install alone will not work with a 32-bit adapter driver), and the window itself needs
+tcl/tk — without it the app won't open.
 
 ## Which ECUs
 
@@ -72,28 +116,27 @@ Part of the VQ40DE tuning toolset:
   prebuilt code and table modifications for the ECU image.
   <https://github.com/aws4273/VQ_Patch>
 
-## Layout
-
-```
-VQ_Flasher/
-  VQ_Flasher.bat               launcher
-  Supported Calibrations.csv   VQ40DE calibration catalog (details shown beside each calibration)
-  Addresses/                   Logger address lists, one per calibration
-  app/                         Python source
-  docs/                        user guide + operations notes
-  LICENSE
-```
-
-Created per user at runtime (not in this repository): `settings.json` in
-`%LOCALAPPDATA%\VQ_Flasher\`, the `backups/` and `logs/` folders, and the
-`VQ_Flasher.lnk` taskbar shortcut.
-
 ## Safety
 
 - Reading, logging and diagnostics change nothing on the ECU.
 - The ECU's loader refuses every write below `0x08200`, so this tool cannot overwrite it;
   an interrupted write leaves the ECU recoverable with **Write full**.
 - A write finalizes only after the ECU's own checksum of what was written passes.
+
+## Jargon, briefly
+
+<details><summary>New to ECU tuning? Expand for the key terms.</summary>
+
+- **ECU** — the engine computer. This tool talks to the VQ40DE's ECU (a Renesas SH7058 chip).
+- **Read** — copy what's on the ECU out to a file. Changes nothing on the vehicle.
+- **Write / flash** — send a file back onto the ECU. This is the part that can do harm — back up first.
+- **`.bin`** — a raw copy of the ECU's memory (here, exactly 1 MB). Your backup is a `.bin`.
+- **Calibration / Cal ID** — the ECU's software version (e.g. `19BE2A`). Files must match your ECU's Cal ID.
+- **J2534 adapter** — the USB box between your laptop and the OBD-II port that this tool drives.
+- **Loader** — a protected part of the ECU this tool cannot overwrite; it's what lets you recover from a bad write.
+- **XDF / TunerPro** — a definition file (`.xdf`) and the free program ([TunerPro](https://www.tunerpro.net/)) used to view and edit a `.bin`. See **[VQ_Definitions](https://github.com/aws4273/VQ_Definitions)**.
+
+</details>
 
 ## License & legal
 

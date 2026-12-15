@@ -1,0 +1,12 @@
+# Normalize text line endings on commit; check out native to each OS.
+* text=auto
+
+# Windows launcher must stay CRLF.
+*.bat text eol=crlf
+
+# Binary / offset-sensitive files — never line-ending-normalize.
+*.bin     binary
+*.ico     binary
+*.png     binary
+*.xdf     binary
+*.vqpatch binary
