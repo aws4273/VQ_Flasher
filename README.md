@@ -2,7 +2,7 @@
 
 A self-contained Windows tool for the **Nissan VQ40DE engine ECU (Renesas SH7058)**.
 Over a J2534 adapter it reads ECU identity and trouble codes, logs live data, backs up
-the 1 MB flash, and writes a calibration or a full image. It also applies VQ_Patch files
+the whole flash, and writes a calibration or a full image. It also applies VQ_Patch files
 to an image offline.
 
 > ⚠️ **Off-road use only.** Writing an ECU can damage the engine or make
@@ -26,8 +26,9 @@ to an image offline.
 I can build definitions for you from a **full `.bin` read**. The best way to help is to send one
 from an ECU that doesn't have a definition yet. To get your ECU added:
 
-1. On the **ECU** page, run **ECU Info**, then do a **full 1 MB read** — it saves a backup
-   `.bin` automatically (in `backups/`, named `<ECU>_backup_<date>.bin`).
+1. On the **ECU** page, run **ECU Info**, then do a **full read** — it saves a backup
+   `.bin` automatically (in `backups/`, named `<ECU>_backup_<date>.bin`). A full read also
+   lets that ECU's checksum layout be added to Supported Calibrations.
 2. Click **Save…** under the Output panel to save that session's log to a file.
 3. **Zip both files** — the backup `.bin` and the saved log — and email them to
    **aws427301@gmail.com**.
@@ -58,16 +59,20 @@ Before your first write, use **Read** to back up your own ECU. Make sure to save
 > your PC," click **More info → Run anyway** — or right-click the ZIP → **Properties → Unblock**
 > before extracting.
 
+> **Taskbar shortcut (optional):** **Settings → Make shortcut** makes `VQ_Flasher.lnk` beside the
+> launcher — it opens the app directly, with its icon. Right-click it → **Pin to taskbar** (Windows
+> won't pin a `.bat`). Re-make it if you move or rename the folder.
+
 ## What it does
 
 | Page | Purpose |
 |---|---|
 | **ECU** | Identity (VIN, Cal ID, CVN, ECU ID, current tune, VQ_Patch), trouble codes, link & loader checks |
 | **Logger** | Live data from ECU memory, with a pop-out dashboard and optional CSV log |
-| **Read** | Back up the flash to a `.bin` — full 1 MB or calibration-only |
+| **Read** | Back up the whole flash to a `.bin`, or the calibration only (1 MB ECUs) |
 | **Write** | Write a calibration, or a full image (calibration + program) |
 | **Patch** | Apply a VQ_Patch file to an image on disk (no hardware) |
-| **Settings** | Adapter, write safety, calibration catalog, address lists, log folder |
+| **Settings** | Adapter, write safety, calibration catalog, checksum layouts, address lists, log folder |
 
 How it communicates with the ECU, in plain language:
 [`docs/FLASHER_OPERATIONS.md`](docs/FLASHER_OPERATIONS.md).
@@ -104,11 +109,31 @@ tcl/tk — without it the app won't open.
 
 ## Which ECUs
 
-- **Reading** works on any VQ40DE ECU with an **SH7058** chip (proven on 19BE2A; pre-2008
-  ECUs may not answer over CAN). A read covers exactly 1 MB and is refused on any other chip.
-- **Writing** is limited to the calibrations built into VQ_Flasher — **19BE2A, 19BE2B,
-  19BE2C** — and the `SH705828N` loader. The image and the ECU must report the same Cal ID.
+`Supported Calibrations.csv` is the catalog of Xterra and Frontier VQ40DE calibrations
+(2005–2019). It decides what may be written, and helps size reads.
+
+- **Reading** works on a VQ40DE ECU that answers flash reads over CAN. Proven with
+  VQ_Flasher on 19BE2A.
+  - **Size.** VQ_Flasher reads the chip ID from the ECU, and the chip sets the size:
+    SH7058 = 1 MB, SH7059 = 1.5 MB. For a chip it doesn't know, it uses the row's
+    **ECU Size** from the catalog. Either way the ECU must answer at the end of that size
+    before the read starts; if the size can't be told, nothing is read.
+  - **Not every ECU answers.** Pre-2008 ECUs may only talk K-line, which isn't supported,
+    and some ECUs may refuse reads. Then the read stops and nothing is saved.
+  - **Every read checks itself.** Blocks that needed a retry are read again. If the catalog
+    has a checksum layout for that ECU's program, the file's checksums are checked too.
+    A suspect file gets `_CHECKSUMS_BAD` or `_INCOMPLETE` in its name.
+- **Writing** is set row by row in the catalog. Today that is **19BE2A** only. A write
+  needs all of this:
+  - the calibration's row marked **Yes**, with its **ECU Size** and **Processor** confirmed;
+  - a **checksum layout** row marked **Yes** that lists its Cal ID, so its checksums can
+    be recomputed correctly;
+  - the image and the ECU reporting the same Cal ID, and both loaders carrying the row's
+    Processor (`SH705828N` on 19BE2A).
+
+  VQ_Flasher's write code handles 1 MB SH7058 ECUs only.
 - **Logging** uses the address list for the ECU's own calibration (`Addresses/<Cal ID>_RAM_addresses.csv`).
+  Only 19BE2A's list ships today.
 
 ## Related projects
 
@@ -126,7 +151,11 @@ Part of the VQ40DE tuning toolset:
 - Reading, logging and diagnostics change nothing on the ECU.
 - The ECU's loader refuses every write below `0x08200`, so this tool cannot overwrite it;
   an interrupted write leaves the ECU recoverable with **Write full**.
+- Before a write, the file's checksums are recomputed with its program's checksum layout and
+  re-checked.
 - A write finalizes only after the ECU's own checksum of what was written passes.
+- The **Loader check** compares the ECU's recovery loader with the values for its own program
+  from the catalog.
 
 ## Jargon, briefly
 
@@ -135,8 +164,10 @@ Part of the VQ40DE tuning toolset:
 - **ECU** — the engine computer. This tool talks to the VQ40DE's ECU (a Renesas SH7058 chip).
 - **Read** — copy what's on the ECU out to a file. Changes nothing on the vehicle.
 - **Write / flash** — send a file back onto the ECU. This is the part that can do harm — back up first.
-- **`.bin`** — a raw copy of the ECU's memory (here, exactly 1 MB). Your backup is a `.bin`.
+- **`.bin`** — a raw copy of the ECU's memory (1 MB on most VQ40DE ECUs). Your backup is a `.bin`.
 - **Calibration / Cal ID** — the ECU's software version (e.g. `19BE2A`). Files must match your ECU's Cal ID.
+- **Checksums** — numbers stored in the `.bin` that the ECU checks against the rest of it. Each
+  program keeps them in its own places, which the catalog's **checksum layout** rows record.
 - **J2534 adapter** — the USB box between your laptop and the OBD-II port that this tool drives.
 - **Loader** — a protected part of the ECU this tool cannot overwrite; it's what lets you recover from a bad write.
 - **XDF / TunerPro** — a definition file (`.xdf`) and the free program ([TunerPro](https://www.tunerpro.net/)) used to view and edit a `.bin`. See **[VQ_Definitions](https://github.com/aws4273/VQ_Definitions)**.

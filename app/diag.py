@@ -94,6 +94,20 @@ def read_ecu_info(tp):
         info["ecu_name"] = _ascii(r[3:]).strip("\x00. ")
     return info
 
+def read_obd_calid(tp):
+    """The standard OBD Cal ID (Mode 09 PID 04), normalized ('19BE2A'), or None. One request; it answers only in
+    the default session. Every OBD-compliant ECU reports it, so it also identifies ECUs whose own ECU ID is not
+    at 0x8204."""
+    try:
+        r = tp.request([0x09, 0x04], timeout_ms=3000)
+    except Exception:
+        return None
+    if r and r[0] == 0x49 and len(r) > 3:
+        cid = "".join(_ascii(r[3:]).strip("\x00. ").split()).upper()
+        return cid or None
+    return None
+
+
 def end_session(tp):
     """Return the ECU to its default session (10 81). This ECU answers the OBD services (Mode 01 PIDs such as
     the voltage, Mode 03/07/0A trouble codes) ONLY in the default session - not in 0xFB, which every flash/RAM

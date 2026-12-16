@@ -686,7 +686,10 @@ class FlasherGUI:
             eid = data["ecu_id"]
             self.id_props.set("ecu_id", "could not read" if eid is None else (eid or "blank"))
         if "chip" in data:
-            self.id_props.set("chip", data["chip"] or "not found")
+            flash = data.get("flash") or ("size unknown" if data["chip"] else "")
+            self.id_props.set("chip", ("%s  ·  %s" % (data["chip"], flash)) if data["chip"] else "not found")
+        if data.get("size_note"):
+            self._note("warn", "ECU size: %s." % data["size_note"])
         if "ecu_id" in data or "cal_id" in data:
             eid = data.get("ecu_id")
             self._set_ecu_id(eid if (eid and "/" not in eid) else data.get("cal_id"))
@@ -1245,13 +1248,13 @@ class FlasherGUI:
         self._btn(actions, "Read ECU", self._do_read, style="Accent.TButton").pack(side="left")
 
         card = self._card(body, "What to read")
-        ttk.Radiobutton(card.body, text="Full flash (1 MB)", value="full", variable=self.read_mode_var).pack(anchor="w")
-        K.caption(card.body, "Every byte: loader, calibration and program. Takes a few minutes.").pack(
-            fill="x", padx=(26, 0))
+        ttk.Radiobutton(card.body, text="Full flash", value="full", variable=self.read_mode_var).pack(anchor="w")
+        K.caption(card.body, "Every byte: loader, calibration and program. The size comes from the ECU's chip "
+                             "(1 MB on 19BE2A). Takes a few minutes per MB.").pack(fill="x", padx=(26, 0))
         ttk.Radiobutton(card.body, text="Calibration only", value="cal", variable=self.read_mode_var).pack(
             anchor="w", pady=(8, 0))
-        K.caption(card.body, "Much faster. The loader and program are copied from the reference image, "
-                             "which is checked against this ECU first.").pack(fill="x", padx=(26, 0))
+        K.caption(card.body, "Much faster, 1 MB ECUs only. The loader and program are copied from the "
+                             "reference image, which is checked against this ECU first.").pack(fill="x", padx=(26, 0))
 
         card = self._card(body, "Files")
         form = self._form(card.body)
@@ -1311,7 +1314,7 @@ class FlasherGUI:
         form = self._form(card.body)
         form.pack(fill="x")
         e, _ = self._form_path(form, "Image file", self.fw_var, self._browse_fw,
-                               note="A 1 MB .bin whose Cal ID is in the Supported Calibrations list.")
+                               note="A 1 MB .bin whose Cal ID is marked writable in Supported Calibrations.")
         e.bind("<Return>", lambda ev: self._load_fw(self.fw_var.get().strip()))
         e.bind("<FocusOut>", lambda ev: self._load_fw_if_changed(), add="+")
         self.fw_details = tk.Frame(card.body, bg=T.BG)         # shown once a file is chosen
@@ -1418,7 +1421,8 @@ class FlasherGUI:
                 ro = ep.is_read_only(path)
                 props["file"] = "%s  (%s)" % (os.path.basename(path), "read-only" if ro else "writable")
                 if not fw.size_ok():
-                    block = "This file is %s bytes. An image is exactly 1 MB (1,048,576 bytes)." % format(fw.size, ",")
+                    block = ("This file is %s bytes. VQ_Flasher writes %s ECUs, so an image is exactly %s bytes."
+                             % (format(fw.size, ","), ep.format_size(ep.ROM_SIZE), format(ep.ROM_SIZE, ",")))
                     badge = ("Not an image", "danger")
                 else:
                     eid = fw.ecu_id()
@@ -1427,32 +1431,44 @@ class FlasherGUI:
                     want = ep.tune_name_from_path(path)
                     props["tune"] = want                  # the file's own name: what the ECU will carry
                     props["vq_patch"] = ep.format_vq_header(fw.data).split(":", 1)[1].strip()
-                    rows = fw.all_checksum_rows()
-                    bad = sum(1 for r in rows if not r["ok"])
                     row = ep.match_supported(eid, self._supported)
+                    layout = row["layout"] if row else ep.layout_for(fw.data)[0]
+                    if layout and ep.layout_problem(layout, fw.data):
+                        layout = None
+                    rows = ep.all_checksum_rows(fw.data, layout) if layout else []
+                    bad = sum(1 for r in rows if not r["ok"])
                     if row:
                         props["cal"] = row["cal_id"] + (("  ·  " + row["description"]) if row["description"] else "")
                     else:
                         props["cal"] = "Not in the list" if (eid and self._supported) else "Unknown"
                     if not self._supported:
-                        block = "The Supported Calibrations list could not be loaded (%s). Set it in Settings." % (
+                        block = "Supported Calibrations marks nothing writable (%s). See Settings." % (
                             self._supported_err or "no file")
-                        badge = ("No calibration list", "warn")
+                        badge = ("Nothing writable", "warn")
                     elif not eid:
                         block = "This image has no readable Cal ID, so it cannot be matched to a supported calibration."
                         badge = ("No Cal ID", "danger")
                     elif row is None:
-                        block = ("Calibration %s is not in the Supported Calibrations list (%s). Only listed "
-                                 "calibrations can be written." % (eid, ", ".join(sorted(r["cal_id"] for r in self._supported))))
-                        badge = ("Not supported", "danger")
-                    elif ep.image_chip_id(fw.data) != ep.LOADER_ID:
-                        block = ("This image's loader is %s, not %s - the only one VQ_Flasher writes to." %
-                                 (ep.image_chip_id(fw.data) or "unidentified", ep.LOADER_ID))
+                        det, marked, _e = ep.catalog_details(self._supported_path)
+                        cid, d = ep.catalog_row_for(eid, det)
+                        why = ep.write_row_problem(dict(d, cal_id=cid)) if (cid and marked and cid in marked) else ""
+                        block = ("Calibration %s is not marked writable in Supported Calibrations (writable: %s)." %
+                                 (eid, ", ".join(sorted(r["cal_id"] for r in self._supported))) +
+                                 ((" Its row is marked Yes, but %s." % why) if why else ""))
+                        badge = ("Not writable", "danger")
+                    elif ep.image_chip_id(fw.data) != ep.row_write_chip(row):
+                        block = ("This image's loader is %s, but Supported Calibrations gives %s the processor %s." %
+                                 (ep.image_chip_id(fw.data) or "unidentified", row["cal_id"], ep.row_write_chip(row)))
                         badge = ("Other loader", "danger")
-                    elif not fw.layout_known():
-                        block = ("The Cal ID is listed, but this image's checksum layout is not one VQ_Flasher "
-                                 "knows, so it cannot be written safely.")
-                        badge = ("Unknown layout", "danger")
+                    elif fw.size != ep.row_write_size(row):
+                        block = ("This file is %s; Supported Calibrations gives %s ECUs %s." %
+                                 (ep.format_size(fw.size), row["cal_id"], ep.format_size(ep.row_write_size(row))))
+                        badge = ("Size mismatch", "danger")
+                    elif ep.layout_problem(row["layout"], fw.data):
+                        block = ("The Cal ID is listed, but this image does not fit its %s checksum layout (%s), "
+                                 "so its checksums cannot be made right." %
+                                 (row["layout"]["name"], ep.layout_problem(row["layout"], fw.data)))
+                        badge = ("Other layout", "danger")
                     else:
                         badge = ("Supported calibration", "ok")
                     if ro:
@@ -1467,6 +1483,8 @@ class FlasherGUI:
                     else:
                         props["sums"] = ("All %d valid" % len(rows)) if not bad else (
                             "%d of %d will be corrected on write" % (bad, len(rows)))
+                    if not rows:
+                        props["sums"] = "Not checked: no checksum layout in Supported Calibrations fits this file"
         for k, v in props.items():
             self.fw_props.set(k, v)
         self.fw_badge.set(*badge)
@@ -1673,6 +1691,14 @@ class FlasherGUI:
         e.configure(state="readonly")
         self._form_path(form, "Log folder", self.log_dir_var, self._browse_log_dir,
                         note="Logger CSV files are saved here.")
+
+        card = self._card(body, "Checksum layouts")
+        self.find_sums_btn = self._btn(card.actions, "Find in a file…", self._find_checksums, lock=False)
+        self.find_sums_btn.pack()
+        self.layout_status = K.caption(card.body, "")
+        self.layout_status.pack(fill="x")
+        K.caption(card.body, "Find in a file searches a .bin for its checksums and puts a Checksum Layout cell in "
+                  "Output, ready to paste into a new row. No hardware needed.").pack(fill="x", pady=(6, 0))
         self._update_files_status()
 
         card = self._card(body, "Taskbar shortcut")
@@ -1733,15 +1759,41 @@ class FlasherGUI:
         self.batt_min_var.set("%g" % self.core.BATT_MIN_DEFAULT)
         self._save_batt_min()
 
+    def _waiting_for_layout(self):
+        """The Yes Cal IDs held back only because no checksum layout row lists them yet (a normal state: each
+        program needs a read before it gets a layout), or None when the note says anything else."""
+        import re
+        err, why = self._supported_err, self.core.ecu_profile.NO_LAYOUT_WHY
+        if not (self._supported and err) or not all(p.endswith(why) for p in err.split("; ")):
+            return None
+        return ", ".join(i for m in re.findall(r"\(([^)]*)\) is marked Yes", err) for i in m.split(", "))
+
     def _update_files_status(self):
         if hasattr(self, "cal_status"):
             ids = ", ".join(sorted(r["cal_id"] for r in self._supported))
-            if self._supported_err:
-                self.cal_status.configure(fg=T.WARN, text="VQ_Flasher writes only %s (built in). Note: %s." %
-                                          (ids, self._supported_err))
+            waiting = self._waiting_for_layout()
+            if waiting:
+                self.cal_status.configure(fg=T.MUTED, text="Writable: %s. No checksum layout row lists %s yet, so "
+                                          "they are not written. This file decides what may be written: rows marked "
+                                          "Yes, with their ECU Size, Processor and a checksum layout." % (ids, waiting))
+            elif self._supported_err:
+                self.cal_status.configure(fg=T.WARN, text="Writable: %s. Note: %s." %
+                                          (ids or "none", self._supported_err))
             else:
-                self.cal_status.configure(fg=T.MUTED, text="VQ_Flasher writes only %s (built in). This file "
-                                          "adds each calibration's vehicle details." % ids)
+                self.cal_status.configure(fg=T.MUTED, text="Writable: %s. This file decides what may be written: "
+                                          "rows marked Yes, with their ECU Size, Processor and a checksum layout."
+                                          % (ids or "none"))
+        if hasattr(self, "layout_status"):
+            lays = self.core.ecu_profile.checksum_layouts()
+            if lays:
+                self.layout_status.configure(fg=T.MUTED, text=(
+                    "From Supported Calibrations: %s. Each says where one ECU program keeps its checksums. A write "
+                    "needs one marked Yes that lists its Cal ID." % ", ".join(
+                        "%s (%s)" % (l["name"], "wrong: see the note above" if l["error"] else
+                                     "marked Yes" if l["proven"] else "not marked Yes") for l in lays)))
+            else:
+                self.layout_status.configure(fg=T.WARN, text="Supported Calibrations lists no checksum layout, so "
+                                             "checksums are not checked and nothing can be written.")
         if hasattr(self, "ram_status"):
             lists = sorted(self.core.address_lists())
             self.ram_status.configure(
@@ -1768,10 +1820,16 @@ class FlasherGUI:
         if hasattr(self, "fw_props") and getattr(self, "_fw_tried", ""):
             self._load_fw(self._fw_tried)
         if announce:
-            if self._supported_err:
-                self._note("warn", "Supported Calibrations: %s." % self._supported_err)
+            waiting = self._waiting_for_layout()
+            if waiting:
+                self._note("ok", "Supported Calibrations loaded. Writable: %s. No checksum layout yet: %s." %
+                           (", ".join(sorted(r["cal_id"] for r in self._supported)), waiting))
+            elif self._supported_err:
+                full = "Supported Calibrations: %s." % self._supported_err
+                self._note("warn", full if len(full) <= 90 else       # the status bar is one line: point to the rest
+                           "Supported Calibrations needs attention: see the note under it in Settings.")
             else:
-                self._note("ok", "Calibration details loaded. VQ_Flasher writes only %s." %
+                self._note("ok", "Supported Calibrations loaded. Writable: %s." %
                            ", ".join(sorted(r["cal_id"] for r in self._supported)))
 
     def _browse_supported_csv(self):
@@ -1813,6 +1871,42 @@ class FlasherGUI:
         else:
             self._set_status("Could not make the shortcut - see Output.", "error")
             self._show_output()
+
+    def _find_checksums(self):
+        """Search a .bin for its checksum layout on a thread (a few seconds); its lines go to Output."""
+        import threading
+        from tkinter import filedialog
+        p = filedialog.askopenfilename(title="Select a .bin to search for its checksums",
+                                       filetypes=[("ROM image", "*.bin"), ("All files", "*.*")])
+        if not p:
+            return
+        self.find_sums_btn.state(["disabled"])
+        self._set_status("Searching %s for its checksums…" % os.path.basename(p))
+        lines, result = [], []
+
+        def work():                                  # no Tk calls here: the main thread picks up the result
+            try:
+                result.append(self.core.do_find_checksums(p, log=lines.append))
+            except Exception as e:
+                lines.append("Could not search the file (%s)." % e)
+                result.append(1)
+
+        def check():
+            if not result:
+                self.root.after(100, check)
+                return
+            self.find_sums_btn.state(["!disabled"])
+            self._show_output()
+            self._append("phase", "── Find checksums")
+            for ln in lines:
+                self._append("info", ln)
+            self._update_files_status()
+            if result[0] == 0:
+                self._set_status("Checksum layout found: the cell to paste is in Output.", "ok")
+            else:
+                self._set_status("No usable checksum layout found in %s - see Output." % os.path.basename(p), "warn")
+        threading.Thread(target=work, daemon=True).start()
+        self.root.after(100, check)
 
     def _open_addresses(self):
         d = self.core.addresses_dir()
@@ -2034,13 +2128,17 @@ class FlasherGUI:
         elif kind == "dtc":
             self._set_dtcs(data if data.get("responded") else {})
         elif kind == "read":
-            self.read_note.configure(text="Last read: %s  (ECU ID %s)" % (data.get("path"), data.get("ecu_id") or "not readable"))
+            size = self.core.ecu_profile.format_size(data["size"]) if data.get("size") else ""
+            self.read_note.configure(text="Last read: %s  (ECU ID %s%s)" % (
+                data.get("path"), data.get("ecu_id") or "not readable", (", " + size) if size else ""))
+            self._job_warn = data.get("warn") or ""
             self._set_ecu_id(data.get("ecu_id"))
         elif kind == "ecu_id":
             self._set_ecu_id(data.get("ecu_id"))
 
     def _on_done(self, label, rc):
         was_live, was_write = self._live_running, getattr(self, "_job_write", False)
+        job_warn, self._job_warn = getattr(self, "_job_warn", ""), ""
         self._job, self._live_running = None, False
         self.worker = None
         self._set_busy(False)
@@ -2053,6 +2151,9 @@ class FlasherGUI:
             self.arm_var.set("")                     # one arming per write
         if rc in (0, None) and was_write:            # the write is in: what the user does next
             self._set_status("%s finished. %s, then key off 15 s, key on." % (label, self.core.FAN_NOTE), "ok")
+        elif rc in (0, None) and job_warn:
+            self._set_status("%s finished, but %s. See Output." % (label, job_warn), "warn")
+            self._show_output()
         elif rc in (0, None):
             self._set_status("%s finished." % label, "ok")
         elif rc == 2 or (self._abort_evt.is_set() and not was_write):

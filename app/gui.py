@@ -14,10 +14,13 @@ WHAT IT DOES
             compare it with a reference image.
   Write     write the calibration block, or calibration + program, through the
             ECU loader's own encrypted program path. Before a write VQ_Flasher
-            stamps the file's name into the image (0x1FE00), recomputes all six
-            checksums, re-checks them and saves the result back into the .bin.
+            stamps the file's name into the image (0x1FE00), recomputes every
+            checksum of its proven layout, re-checks them and saves the result
+            back into the .bin.
             The loader refuses any target below 0x8200, so it cannot be touched.
   Patch     apply a VQ_Patch .vqpatch to a .bin on disk (no hardware).
+  Settings  find where a .bin keeps its checksums, for a checksum layout row
+            in Supported Calibrations (no hardware).
 
 WHICH ECUs
   Reading, logging and diagnostics work on any ECU that answers them and change
@@ -133,8 +136,9 @@ def supported_csv_path():
 
 
 def load_supported():
-    """-> (rows, note, path). rows is always the built-in list (ecu_profile.SUPPORTED_CAL_IDS) with the details from
-    the CSV at path; note is None or one line about the CSV (unreadable, or its Yes column differs)."""
+    """-> (rows, note, path). rows are the calibrations the Supported Calibrations CSV at path marks writable (Yes,
+    with a confirmed ECU Size and Processor); note is None or one line about the CSV (unreadable, nothing marked,
+    or a Yes row held back and why)."""
     path = supported_csv_path()
     rows, err = ecu_profile.load_supported_cals(path)
     return rows, err, path
@@ -148,8 +152,14 @@ def supported_status(ecu_id, supported=None):
     if row:
         return "supported (%s%s)" % (row["cal_id"], (" - " + row["description"]) if row["description"] else "")
     if not supported:
-        return "unknown - no Supported Calibrations list is loaded (writes are refused)"
-    return "not in the Supported Calibrations list (reading works; writes are refused)"
+        return "no - Supported Calibrations marks nothing writable (writes are refused)"
+    return "no - not marked writable in Supported Calibrations (reading works; writes are refused)"
+
+
+def size_plan(chip, ecu_id):
+    """ecu_profile.flash_size_plan with the Supported Calibrations file in use: how big this ECU's flash is and
+    how that is known -> (size or None, source, problem, notes)."""
+    return ecu_profile.flash_size_plan(chip, ecu_id, ecu_profile.catalog_details(supported_csv_path())[0])
 
 
 # ---- the taskbar shortcut ----------------------------------------------------------------
@@ -317,7 +327,7 @@ def do_list():
 
 
 def _step(status, what, detail):
-    """One line of a step-by-step check: 'OK' / 'FAIL' / 'WARN' / 'MISMATCH', the step, what was found."""
+    """One line of a step-by-step check: 'OK' / 'FAIL' / 'WARN' / 'MISMATCH' / 'SKIPPED', the step, what was found."""
     print("  %-9s%-17s%s" % (status, what, detail), flush=True)
 
 
@@ -410,13 +420,13 @@ def do_loader_probe(dll, full=True):
       => Erasing APP wipes 0xFFF84 -> magic gone -> reset boots the LOADER.
          So recovery is automatic IF the loader block stays intact.
     This probe does NOT enter loader mode. It confirms the preconditions and, with
-    full=True, checksums the loader block 0x0..0x7FFF against the reference loader (the
+    full=True, checksums the loader block (0x0..0x7FFF) against the reference loader (the
     flags at 0x8000..0x81FF are rewritten by every write, so they are judged by the boot
     gate, not by the sum). Reads only (0x23); a dropped reply is re-read.
 
-    The baselines below are the loader shipped with calibration 19BE2A. Another
-    calibration may carry a different loader build: a mismatch there means "not the
-    reference loader", which this probe cannot vouch for - it is not proof of damage."""
+    The reference is the ECU's own program's: the 'loader' clause of the checksum layout row in Supported
+    Calibrations that lists the ECU's Cal ID, or whose match words the ECU holds (ecu_profile.loader_reference).
+    Without one, the start address and the loader are read and shown, but not compared."""
     from transport import J2534Transport
 
     import diag
@@ -455,18 +465,32 @@ def do_loader_probe(dll, full=True):
                   % _hexs(r))
             print("  and run it again. An ECU waiting in its loader after an interrupted write cannot be checked.")
             return 1
-        unread, differ = [], []
+        unread, differ, uncompared = [], [], []
+
+        # 0) the reference: the loader values Supported Calibrations gives for this ECU's program
+        load_supported()
+        eid = ecu_profile.ecu_id_from_copies(rd(ecu_profile.ECU_ID_ADDR, 2 * ecu_profile.ECU_ID_LEN))
+        ref, how, why = ecu_profile.loader_reference(eid, lambda a: rd(a, 4))
+        ld = ref["loader"] if ref else {"lo": ecu_profile.LOADER_RANGE[0], "hi": ecu_profile.LOADER_RANGE[1]}
+        if ref:
+            _step("OK", "Reference", "%s - the %s checksum layout row (by %s): start 0x%X, Sum16 %04X" % (
+                eid or "no ECU ID", ref["name"], how, ld["entry"], ld["sum16"]))
+        else:
+            _step("WARN", "Reference", "%s - %s, so the loader is shown but not compared" % (eid or "no ECU ID", why))
 
         # 1) the loader's entry point
         d = rd(0x00000000, 4)
         rv = int.from_bytes(d, "big") if d else None
         if rv is None:
             unread.append("start address"); _step("FAIL", "Start address", "could not be read")
-        elif rv == LOADER_EXP_RESET:
+        elif not ref:
+            uncompared.append("start address")
+            _step("SKIPPED", "Start address", "0x%08X - no reference to compare with" % rv)
+        elif rv == ld["entry"]:
             _step("OK", "Start address", "0x%08X - the reference loader's entry point" % rv)
         else:
             differ.append("start address")
-            _step("MISMATCH", "Start address", "0x%08X - the reference loader starts at 0x%08X" % (rv, LOADER_EXP_RESET))
+            _step("MISMATCH", "Start address", "0x%08X - the reference loader starts at 0x%08X" % (rv, ld["entry"]))
 
         # 2) the boot flags the loader checks at power-up
         f8000, f8080 = rd(0x00008000, 1), rd(0x00008080, 1)
@@ -493,30 +517,34 @@ def do_loader_probe(dll, full=True):
         # 4) the loader itself: sum16 of 0x0000-0x7FFF (the flags at 0x8000-0x81FF change with every write,
         #    so they are checked above, not in the sum)
         if full:
-            span = LOADER_HI - LOADER_LO + 1
-            buf, addr, CH, t0 = bytearray(), LOADER_LO, 0x3E, time.time()
-            sys.stdout.write("  %-9s%-17s0x%05X-0x%05X ...\r" % ("", "Loader checksum", LOADER_LO, LOADER_HI))
-            while addr <= LOADER_HI:
-                n = min(CH, LOADER_HI - addr + 1)
+            LO, HI = ld["lo"], ld["hi"]
+            span = HI - LO + 1
+            buf, addr, CH, t0 = bytearray(), LO, 0x3E, time.time()
+            sys.stdout.write("  %-9s%-17s0x%05X-0x%05X ...\r" % ("", "Loader checksum", LO, HI))
+            while addr <= HI:
+                n = min(CH, HI - addr + 1)
                 d = rd(addr, n)
                 if d is None:
                     break
                 buf += d; addr += n
-                _report_progress(addr - LOADER_LO, span, "Checking the loader", "bytes", t0)
+                _report_progress(addr - LO, span, "Checking the loader", "bytes", t0)
                 if (addr & 0x7FF) < CH:
                     t.request([0x3E, 0x01], timeout_ms=300)     # keep the read session open
-            if addr <= LOADER_HI:
+            if addr <= HI:
                 unread.append("loader")
                 _step("FAIL", "Loader checksum", "the ECU stopped answering at 0x%05X (%d%% read)" %
-                      (addr, 100 * (addr - LOADER_LO) // span))
+                      (addr, 100 * (addr - LO) // span))
             else:
                 s = _sum16(buf)
-                if s == LOADER_EXP_SUM16:
+                if not ref:
+                    uncompared.append("loader")
+                    _step("SKIPPED", "Loader checksum", "0x%04X over 0x%X-0x%X - no reference to compare with" %
+                          (s, LO, HI))
+                elif s == ld["sum16"]:
                     _step("OK", "Loader checksum", "0x%04X - the loader is intact" % s)
                 else:
                     differ.append("loader")
-                    _step("MISMATCH", "Loader checksum", "0x%04X - the reference loader is 0x%04X" %
-                          (s, LOADER_EXP_SUM16))
+                    _step("MISMATCH", "Loader checksum", "0x%04X - the reference loader is 0x%04X" % (s, ld["sum16"]))
         if retries[0]:
             _step("", "Dropped replies", "%d read%s needed a second try - normal over Wi-Fi" %
                   (retries[0], "" if retries[0] == 1 else "s"))
@@ -527,10 +555,18 @@ def do_loader_probe(dll, full=True):
             print("  Nothing is wrong with the ECU because of this. Run the check again.")
             rc = 1
         elif differ:
-            print("Result: NOT CONFIRMED - the %s differs from the reference loader (calibration 19BE2A)." %
-                  " and ".join(differ))
-            print("  Another calibration can carry a different loader build, so this is not proof of damage,")
-            print("  but this check cannot vouch that an interrupted write would be recoverable.")
+            print("Result: NOT CONFIRMED - the %s differs from the reference loader (the %s checksum layout row)."
+                  % (" and ".join(differ), ref["name"]))
+            print("  Either the loader has changed or that row's loader values are wrong; check them against a stock")
+            print("  read of this ECU. Until then this check cannot vouch that an interrupted write would be")
+            print("  recoverable.")
+            rc = 2
+        elif uncompared:
+            print("Result: NOT CONFIRMED - Supported Calibrations gives no loader values for this ECU, so its loader")
+            print("  was not compared (%s). The values found are shown above; once a stock read of this ECU" % why)
+            print("  confirms them, add them to its checksum layout row (loader entry=... sum16=...).")
+            if boots_app is False:
+                print("  Also: at power-up the ECU would start its loader, not the program.")
             rc = 2
         elif boots_app:
             print("Result: RECOVERY READY.")
@@ -554,11 +590,9 @@ def do_loader_probe(dll, full=True):
             pass
 
 
-# The reference loader (shipped with calibration 19BE2A; identical in the stock read and in every tune).
-LOADER_EXP_RESET = 0x00002614
+# The program-valid mark the loader looks for at 0xFFF84 (the same on every program the write path handles). The
+# loader's own start address and Sum16 are per program: the 'loader' clause of its checksum layout row.
 LOADER_EXP_MAGIC = 0x4E4855F9
-LOADER_LO, LOADER_HI = 0x0, 0x7FFF          # the loader block itself; 0x8000-0x81FF holds the boot flags
-LOADER_EXP_SUM16 = 0xB5A4
 
 
 def _sum16(b):
@@ -590,14 +624,56 @@ def _selftest_read_diff():
     print("  ok: a read that differs only in the boot-flag record counts as a match")
 
 
+def _selftest_chip_size_note():
+    """size_plan reads Supported Calibrations: ECU Size and Processor by Cal ID; the chip decides when known."""
+    import tempfile
+    d = tempfile.mkdtemp(prefix="vqf_size_")
+    cp = os.path.join(d, ecu_profile.SUPPORTED_CSV_NAME)
+    with open(cp, "w", encoding="utf-8-sig") as f:
+        f.write("VQ_Flasher Supported,record_type,model_year,ECU Size,Processor,latest_rom_id,"
+                "older_or_service_pns_that_flash_to_it,Checksum Layout\n"
+                "Yes,checksum layout,,,,19BE2A; 9BE2B; 19BE2C,,%s\n" % ecu_profile.SELFTEST_LAYOUT_SPEC +
+                "Yes,calibration,2012,1 MB,SH705828N,19BE2C,9BE2A; 9BE2B\n,calibration,2014,2 MB,,19CF7B,\n"
+                ",calibration,2015,Unknown,Unknown,19CF8B,\n,calibration,2017,1.25 MB,SH725331N,19BN1A,\n")
+    keep = _SUPPORTED_OVERRIDE[0]
+    _SUPPORTED_OVERRIDE[0] = cp
+    try:
+        assert size_plan("SH705828N", "19BE2A00000")[:3] == (ecu_profile.ROM_SIZE, "the chip SH705828N", "")
+        n, src, why, notes = size_plan("SH705828N", "19CF7B00000")
+        assert n == ecu_profile.ROM_SIZE and "2 MB ECU" in notes[0] and "chip decides" in notes[0], notes
+        assert size_plan("SH705828N", "19CF8B00000")[3] == []                 # Unknown: nothing claimed
+        assert size_plan(None, "19CF7B00000")[:2] == (0x200000, "Supported Calibrations, 19CF7B")
+        assert size_plan("SH725331N", None)[0] == 0x140000                    # by the exact processor text
+        assert size_plan("SH725331N", "19CF8B00000")[0] == 0x140000
+        assert "Fill in ECU Size" in size_plan("SH725777N", "19CF8B00000")[2]
+        rows, note = ecu_profile.load_supported_cals(cp)
+        assert note is None and rows[0]["processor"] == "SH705828N" and rows[0]["layout"]["proven"]
+        import diag                                                           # the OBD Cal ID fallback's request
+        class _Tp:
+            def __init__(self, resp): self.resp = resp
+            def request(self, p, timeout_ms=0): return self.resp
+        assert diag.read_obd_calid(_Tp(bytes([0x49, 0x04, 0x01]) + b"19bs4a\0\0\0\0\0\0\0\0\0\0")) == "19BS4A"
+        assert diag.read_obd_calid(_Tp(None)) is None and diag.read_obd_calid(_Tp(bytes([0x7F, 0x09, 0x12]))) is None
+        assert size_plan(None, diag.read_obd_calid(_Tp(bytes([0x49, 0x04, 0x01]) + b"19BN1A")))[0] == 0x140000
+    finally:
+        _SUPPORTED_OVERRIDE[0] = keep
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+    assert _tagged_path(r"C:\b\19BE2A_backup_1.bin", ["INCOMPLETE"]) == r"C:\b\19BE2A_backup_1_INCOMPLETE.bin"
+    assert _tagged_path("x.bin", ["CHECKSUMS_BAD", "INCOMPLETE"]) == "x_CHECKSUMS_BAD_INCOMPLETE.bin"
+    assert _tagged_path("x.bin", []) == "x.bin"
+    print("  ok: a read's size comes from the chip, else from ECU Size / Processor in Supported Calibrations")
+
+
 def _selftest_loader_check():
     """The loader check's judgement of the boot flags and its checksum range."""
     assert _boot_flags(0xFF, 0x00) == (True, "set by VQ_Flasher's last write; the ECU starts the program")
     assert _boot_flags(0xFF, 0xEE)[0] is True and "factory" in _boot_flags(0xFF, 0xEE)[1]
     assert _boot_flags(0xFF, 0xFF)[0] is False                    # erased flags: the loader runs
     assert _boot_flags(0xFF, 0x0F)[0] is False                    # gate 0xFF: the loader runs
-    assert (LOADER_LO, LOADER_HI) == (0x0, 0x7FFF) and _sum16(b"\x12\x34\x00\x01") == 0x1235
-    print("  ok: boot flag 00 (VQ_Flasher) and EE (factory) both start the program; loader sum over 0x0000-0x7FFF")
+    assert ecu_profile.LOADER_RANGE == (0x0, 0x7FFF) and _sum16(b"\x12\x34\x00\x01") == 0x1235
+    print("  ok: boot flag 00 (VQ_Flasher) and EE (factory) both start the program; loader values come from the "
+          "checksum layout row")
 
 
 def _selftest_live():
@@ -648,6 +724,8 @@ def do_selftest():
     _selftest_loader_check()
     print("== read compared with a reference ==")
     _selftest_read_diff()
+    print("== ECU size: chip and Supported Calibrations ==")
+    _selftest_chip_size_note()
     print("== version + shortcut ==")
     assert re.fullmatch(r"\d+\.\d+\.\d+", APP_VERSION), APP_VERSION
     assert not os.path.exists(os.path.join(_app_dir(), "sid27_keygen_app.py"))      # removed: never validated
@@ -856,8 +934,8 @@ def _gate_decision(file_id, row, supported, ecu_id, alive, full):
     if ecu_id:
         erow = ecu_profile.match_supported(ecu_id, supported)
         if erow is None:
-            return ("the ECU reports calibration %s, which is not in the Supported Calibrations list. This "
-                    "flasher only writes ECUs whose calibration is listed." % ecu_id)
+            return ("the ECU reports calibration %s, which is not marked writable in Supported Calibrations. "
+                    "This flasher only writes ECUs whose calibration is." % ecu_id)
         if erow["cal_id"] != row["cal_id"]:
             return ("the ECU is calibration %s but this image is for %s. The image must be for the calibration "
                     "the ECU reports." % (ecu_id, file_id))
@@ -886,8 +964,8 @@ def _selftest_write_gate():
     assert ok(None, False, True)                                               # silent ECU + FULL = recovery
     assert not ok(None, False, False)                                          # silent ECU + CAL-only
     assert "supported" in supported_status("19BE2A00000", cals)
-    assert "not in" in supported_status("ZZZZZZ00000", cals)
-    assert "no Supported" in supported_status("19BE2A00000", [])
+    assert "not marked writable" in supported_status("ZZZZZZ00000", cals)
+    assert "marks nothing writable" in supported_status("19BE2A00000", [])
     print("  ok: ECU/file Cal ID match, unlisted ECU refused, unreadable ID refused, loader recovery (FULL only)")
 
 
@@ -939,10 +1017,16 @@ def _ecu_target_check(dll, data, file_id, row, supported, full):
     print("    file : %s  (Supported Calibrations entry %s)" % (file_id, row["cal_id"]))
     if raw is not None:
         print("    chip : %s" % (chip or "no chip ID at 0x%05X" % ecu_profile.LOADER_ID_ADDR))
-        if chip != ecu_profile.LOADER_ID:
-            return ("the ECU's loader is %s, not %s - the only one VQ_Flasher writes to."
+        want_chip = ecu_profile.row_write_chip(row)
+        if chip != want_chip:
+            return ("the ECU's loader is %s, but Supported Calibrations gives %s ECUs the processor %s."
                     % (chip or "unidentified (no chip ID at 0x%05X)" % ecu_profile.LOADER_ID_ADDR,
-                       ecu_profile.LOADER_ID))
+                       row["cal_id"], want_chip))
+        size = ecu_profile.chip_flash_size(chip)
+        print("    flash: %s (from the chip)" % ecu_profile.format_size(size))
+        if size != len(data):
+            return ("the ECU's chip holds %s, but the image is %s." %
+                    (ecu_profile.format_size(size), ecu_profile.format_size(len(data))))
     bmin = battery_min()
     _report_battery(volts, bmin)
     why = _battery_decision(volts, bmin) or _gate_decision(file_id, row, supported, ecu_id, alive, full)
@@ -964,7 +1048,7 @@ def _ecu_target_check(dll, data, file_id, row, supported, full):
     if have is None:
         return ("could not read the program fingerprint from the ECU, so a calibration-only write cannot be "
                 "checked against the program in it. Use Write FULL, which writes the program too.")
-    want = ecu_profile.image_app_fingerprint(data)
+    want = ecu_profile.image_app_fingerprint(data, row.get("layout"))
     file_hdr = ecu_profile.format_vq_header(data)
     print("    ECU program  : %s;  %s" % (ecu_profile.format_app_fingerprint(have), hdr.replace("VQ_Patch  : ", "VQ_Patch ")))
     print("    file program : %s;  %s" % (ecu_profile.format_app_fingerprint(want), file_hdr.replace("VQ_Patch  : ", "VQ_Patch ")))
@@ -987,7 +1071,7 @@ def do_recover(dll, firmware, log_path=None, mode="cal"):
                   unset, so the ECU stays in its loader and can be written again.
 
     THE GATES, in order - each refuses before anything is changed or sent:
-      1. Supported Calibrations, file half: 1 MiB, a Cal ID in the list, the known checksum layout.
+      1. Supported Calibrations, file half: 1 MiB, a Cal ID in the list, a proven checksum layout for it.
       2. Battery and Supported Calibrations, ECU half (read-only link): the ECU's own battery reading
          (OBD PID 42) must be at least the minimum (Settings, default 12.2 V); no reading only warns.
          Then the ECU must report the same calibration. An
@@ -995,7 +1079,7 @@ def do_recover(dll, firmware, log_path=None, mode="cal"):
          For a calibration-only write the ECU must also run the program the image was built for.
       3. The file rules (ecu_profile.prepare_write): a READ-ONLY file is written exactly as it is and
          only if every checksum and its tune-name stamp are already right; a WRITABLE file gets its
-         name stamped (0x1FE00), all six checksums recomputed and re-checked, and is saved over
+         name stamped (0x1FE00), every checksum recomputed and re-checked, and is saved over
          itself first - then written, then made read-only.
 
     Then: encrypted with the ROM-proven cipher, the loader's own checksum verify, the 0x8080 boot flag;
@@ -1008,8 +1092,8 @@ def do_recover(dll, firmware, log_path=None, mode="cal"):
     _nothing = "Nothing was changed and nothing was sent."
     print("  %s %s. %s" % (APP_TITLE, APP_VERSION, ecu_profile.LEGAL_SHORT))
     supported, snote, spath = load_supported()
-    print("  Supported Calibrations: %s  (built into VQ_Flasher; details from %s)"
-          % (", ".join(r["cal_id"] for r in supported), spath))
+    print("  Supported Calibrations: writable %s  (from %s)"
+          % (", ".join(r["cal_id"] for r in supported) or "none", spath))
     if snote:
         print("  NOTE: %s." % snote)
     try:
@@ -1135,12 +1219,20 @@ def read_diff_report(diffs):
     return out
 
 
+def _tagged_path(path, tags):
+    """'x.bin' + ['INCOMPLETE'] -> 'x_INCOMPLETE.bin': marks a read file that must not pass for a good backup."""
+    if not tags:
+        return path
+    base, ext = os.path.splitext(path)
+    return base + "".join("_" + t for t in tags) + ext
+
+
 def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, abort=None,
               do_diff=True):
     """NON-DESTRUCTIVE read-back (backup) via 0x23 ReadMemoryByAddress in session 0xFB (no
     security, no write, engine can stay running).
 
-    full (default): reads the entire 1 MiB.
+    full (default): reads the whole flash, whatever its size (see SIZING below).
     fast: reads ONLY the calibration block EB8 (0x8000-0x1FFFF) and assembles the complete image
     using a reference for the loader (0x0-0x7FFF) and the program (0x20000-0xFFFFF). ~11x fewer
     reads. The reference must hold THIS ECU's loader and program: sample reads of both are compared
@@ -1150,11 +1242,17 @@ def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, a
     to the launcher). Auto names are '<ECU ID>_backup_<date>_<time>.bin', from the ID that was read.
 
     Works on any calibration that answers 0x23 in session 0xFB; one that does not is reported and
-    nothing is saved. The chip ID in the ECU's loader is checked first: only an SH7058 (1 MiB) is read,
-    since a bigger chip would give a backup that is cut short. Nothing here can change the ECU."""
+    nothing is saved. Nothing here can change the ECU.
+
+    SIZING. The flash size comes from the chip ID in the ECU's loader when VQ_Flasher knows that chip, else
+    from Supported Calibrations (the ECU Size of the ECU's Cal ID row, or of rows whose Processor is the chip
+    text); with neither, nothing is read. Two read-only checks guard a wrong size: before the read, the ECU
+    must answer at the last 16 bytes of that size (a size that is too big stops here, before a long read);
+    after the file is saved, one read just past the end must be refused or mirror address 0 (if real data
+    comes back, the flash may be bigger, and Output says the file may be incomplete)."""
     import time as _time, datetime as _dt
     from transport import J2534Transport
-    SIZE = 0x100000
+    SIZE = ecu_profile.ROM_SIZE                       # set from the ECU below; a calibration-only read is 1 MB only
     READ_LO, READ_HI = (0x8000, 0x20000) if fast else (0, SIZE)
     ref = None
     if verify_path and os.path.exists(verify_path):
@@ -1214,9 +1312,8 @@ def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, a
         if CHUNK is None:
             print("  The ECU did not answer a 0x23 flash read in session 0xFB, so this calibration cannot be read "
                   "this way. Nothing was saved; nothing on the ECU was changed."); return 1
-        # The chip, before anything is read: a read covers exactly 1 MiB, so the ECU must be an SH7058. A bigger
-        # chip would give a backup that looks complete but is cut short. The ID block is read first; the whole
-        # loader is searched only when the ID is not at its usual place.
+        # The chip, before anything is read: it sets the flash size. The ID block is read first; the whole loader
+        # is searched only when the ID is not at its usual place.
         chip = ecu_profile.find_chip_id(rd(*ecu_profile.LOADER_BLOCK) or b"")
         if chip is None:
             got, a = bytearray(), ecu_profile.LOADER_SPAN[0]
@@ -1227,11 +1324,45 @@ def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, a
                 got += d
                 a += len(d)
             chip = ecu_profile.find_chip_id(got)
-        why = ecu_profile.chip_read_problem(chip)
+        eid0 = ecu_profile.ecu_id_from_copies(rd(ecu_profile.ECU_ID_ADDR, 2 * ecu_profile.ECU_ID_LEN))
+        SIZE, size_src, why, size_notes = size_plan(chip, eid0)
+        if why:
+            # Neither the chip nor the ECU ID at 0x8204 settled the size (a newer ECU may keep its ID elsewhere).
+            # Ask the standard OBD Cal ID, which every ECU reports, but only in the default session: leave 0xFB,
+            # ask once, then reopen 0xFB. Only on this path, so a read sized by its chip is unchanged.
+            import diag
+            diag.end_session(t)
+            obd_id = diag.read_obd_calid(t)
+            log.append((bytes([0x09, 0x04]), obd_id.encode() if obd_id else b""))
+            r = t.request([0x10, 0xFB], timeout_ms=2000)
+            log.append((bytes([0x10, 0xFB]), bytes(r) if r else b""))
+            if not (r and r[0] == 0x50):
+                print("  could not reopen session 0xFB after asking the OBD Cal ID. Nothing was saved; nothing on "
+                      "the ECU was changed."); return 1
+            print("  ECU ID at 0x%04X: %s; OBD Cal ID: %s" % (ecu_profile.ECU_ID_ADDR, eid0 or "not readable",
+                                                              obd_id or "not reported"))
+            if obd_id and obd_id != ecu_profile.norm_cal_id(eid0):
+                SIZE, size_src, why, size_notes = size_plan(chip, obd_id)
+                eid0 = eid0 or obd_id
+        note = ecu_profile.chip_note(chip, ecu_profile.match_supported(eid0, load_supported()[0]))
+        print("  chip: %s%s" % (chip or "(none found in the loader)", ("  - NOTE: " + note) if note else ""))
         if why:
             print("  REFUSING TO READ - %s. Nothing was saved; nothing on the ECU was changed." % why); return 1
-        note = ecu_profile.chip_note(chip)
-        print("  chip: %s%s" % (chip, ("  - NOTE: " + note) if note else ""))
+        print("  flash: %s (from %s)" % (ecu_profile.format_size(SIZE), size_src))
+        for n in size_notes:
+            print("  NOTE: %s." % n)
+        if fast and SIZE != ecu_profile.ROM_SIZE:
+            print("  A calibration-only read is for 1 MB ECUs only; this one holds %s. Do a full read. Nothing was "
+                  "saved." % ecu_profile.format_size(SIZE)); return 1
+        # Confirm the size on the ECU before a long read: it must answer at the last 16 bytes of it.
+        tail = rd(SIZE - 16, 16)
+        if tail is None or len(tail) != 16:
+            print("  REFUSING TO READ - the ECU does not answer at 0x%05X, the last bytes of the %s it should hold "
+                  "(size from %s), so that size is wrong. Correct ECU Size / Processor in Supported Calibrations. "
+                  "Nothing was saved; nothing on the ECU was changed." %
+                  (SIZE - 16, ecu_profile.format_size(SIZE), size_src)); return 1
+        if not fast:
+            READ_HI = SIZE
         if fast:
             # The assembled image takes its loader and program from the reference, so the reference must
             # hold THIS ECU's: compare the reset vectors, the loader ID and the program fingerprint.
@@ -1255,29 +1386,33 @@ def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, a
         t0 = _time.time()
         nstall = 0            # reads that needed a same-size re-read (transient dropped reply)
         nshrink = 0           # reads that had to fall back to a smaller chunk (genuine refusal)
+        blocks = []           # (address, length, needed a retry): retried blocks are verified after the read
         while addr < READ_HI:
             if abort and abort():
                 print("\n  aborted by user at 0x%05X (no file written)." % addr)
                 return 2
             n = min(CHUNK, READ_HI - addr)
             d = None
+            retried = False
             for attempt in range(5):             # transient misses recover on a same-size re-read
                 r = rd(addr, n)
                 if r is not None and len(r) == n:
                     d = r
                     if attempt:
                         nstall += 1
+                        retried = True
                     break
             if d is None:                        # last resort: a genuine size refusal -> shrink
                 cn = n // 2
                 while cn >= 1:
                     r = rd(addr, cn)
                     if r is not None and len(r) == cn:
-                        d = r; nshrink += 1; break
+                        d = r; nshrink += 1; retried = True; break
                     cn //= 2
             if d is None:
                 print("\n  read FAILED @0x%05X after 5 re-reads + chunk-shrink; aborting." % addr)
                 return 1
+            blocks.append((addr, len(d), retried))
             buf += d; addr += len(d)
             done = addr - READ_LO
             if (done % (CHUNK * 8)) < CHUNK:
@@ -1293,29 +1428,127 @@ def do_backup(dll, out_path=None, verify_path=None, log_path=None, fast=False, a
         _report_progress(span, span, "Reading", "KiB", t0, scale=1024)
         print("\r  100.0%%  (0x%05X)  read %d KiB in %.0fs   (%d slow re-reads, %d shrinks)      " %
               (addr, span // 1024, _time.time() - t0, nstall, nshrink))
-        # assemble the full 1 MiB image (fast mode fills loader+app from the trusted reference)
+        # Verify the blocks that needed a retry, and the block after each. A reply to 0x23 does not repeat its
+        # address, so a reply that came back after its request had timed out could have been taken as the answer
+        # to the NEXT request: wrong bytes, right length. Each such block is read again; if the two differ, a
+        # third read decides (two of three must agree), and three different answers mean nothing is saved.
+        check = set()
+        for i, (_a, _n, rt) in enumerate(blocks):
+            if rt:
+                check.update((i, i + 1))
+        check = sorted(i for i in check if i < len(blocks))
+        def reread(a, n):
+            for _k in range(5):
+                r = rd(a, n)
+                if r is not None and len(r) == n:
+                    return bytes(r)
+            return None
+        nfixed = 0
+        for i in check:
+            a, n, _rt = blocks[i]
+            off = a - READ_LO
+            kept = bytes(buf[off:off + n])
+            again = reread(a, n)
+            if again == kept:
+                continue
+            third = reread(a, n)
+            if again is not None and third == again:
+                buf[off:off + n] = again; nfixed += 1
+            elif third != kept:
+                print("  read FAILED - the ECU gave different data at 0x%05X on three reads, so this read cannot be "
+                      "trusted. Nothing was saved; nothing on the ECU was changed. Try again." % a); return 1
+        if check:
+            print("  verified: %d block(s) that needed a retry, and the block after each, were read again: %s." %
+                  (len(check), ("%d corrected (a late reply had been taken for the next block)" % nfixed)
+                   if nfixed else "all matched"))
+        # assemble the image (fast mode fills loader+app from the trusted reference)
         if fast:
             image = bytearray(ref)
             image[READ_LO:READ_HI] = buf
         else:
             image = buf
         ecu_id = ecu_profile.image_ecu_id(image)
+        name_id = ecu_id or eid0                      # eid0 may be the OBD Cal ID when 0x8204 holds none
         if auto_dir:                                  # name the file after the ECU that was read
-            tag = "".join(c for c in (ecu_id or "") if c.isalnum()) or "ECU"
+            tag = "".join(c for c in (name_id or "") if c.isalnum()) or "ECU"
             out_path = os.path.join(auto_dir, "%s_backup_%s.bin" %
                                     (tag, _dt.datetime.now().strftime("%Y%m%d_%H%M%S")))
-        with open(out_path, "wb") as f:
-            f.write(image)
+        # The image's own checksums, by the checksum layout in Supported Calibrations that fits it: a good read has
+        # them all valid (the ECU checks them itself). A mismatch means the read, the reference (calibration-only)
+        # or the ECU's flash is wrong.
+        warns, tags = [], []
+        load_supported()                              # its checksum layouts are the ones used here
+        layout, how, lnote = ecu_profile.layout_for(bytes(image))
+        if layout:
+            rows = ecu_profile.all_checksum_rows(image, layout)
+            bad = [r["name"] for r in rows if not r["ok"]]
+            if not bad:
+                print("  checksums: all %d valid (%s layout) - the file agrees with itself." % (len(rows), layout["name"]))
+                if how == "fingerprint":
+                    print("  note: no checksum layout row lists %s, but the %s layout fits this program and this "
+                          "read passes it, so %s can be added to that row's latest_rom_id." % (
+                              (ecu_profile.norm_cal_id(name_id or "")[:6] or "this Cal ID"), layout["name"],
+                              (ecu_profile.norm_cal_id(name_id or "")[:6] or "its Cal ID")))
+            else:
+                print("  WARNING: %d of %d checksums do not match (%s, %s layout). %s" % (
+                      len(bad), len(rows), ", ".join(bad), layout["name"],
+                      "The reference's loader or program is probably not this ECU's: do a full read." if fast else
+                      "Either this read or the ECU's flash is wrong: keep the file, but do not rely on it as a "
+                      "backup until a second read matches it."))
+                warns.append("%d of %d checksums do not match" % (len(bad), len(rows)))
+                tags.append("CHECKSUMS_BAD")
+        else:
+            print("  checksums: not checked - %s. Settings > Checksum layouts > Find in a file can look for them."
+                  % lnote)
+        out_path = _tagged_path(out_path, tags)
+        # Save safely: write a .part file and rename it only once complete, so a failed write leaves no partial .bin.
+        part = out_path + ".part"
+        try:
+            with open(part, "wb") as f:
+                f.write(image)
+            os.replace(part, out_path)
+        except Exception as e:
+            try:
+                os.remove(part)
+            except OSError:
+                pass
+            print("  SAVE FAILED - %s. No file was left behind; nothing on the ECU was changed." % e); return 1
         import hashlib as _hl
         print("  saved: %s" % out_path)
         print("  %d bytes, sha1 %s%s" % (len(image), _hl.sha1(image).hexdigest(),
               "  (EB8 read from ECU; loader + program from reference)" if fast else ""))
-        print("  ECU ID    : %s" % (ecu_id or "(none readable at 0x%04X)" % ecu_profile.ECU_ID_ADDR))
-        print("  Write gate: %s" % supported_status(ecu_id))
-        _emit("read", path=out_path, ecu_id=ecu_id)
+        print("  ECU ID    : %s" % (ecu_id or "(none readable at 0x%04X%s)" % (
+            ecu_profile.ECU_ID_ADDR, ("; OBD Cal ID " + eid0) if eid0 else "")))
+        print("  Write gate: %s" % supported_status(name_id))
+        if not fast:
+            # One read just past the end: refused (or a mirror of address 0) confirms the size. Real data means
+            # the flash may be bigger than the size used, so the file may be incomplete. Sent after saving.
+            past = rd(SIZE, 16)
+            if not past:
+                print("  end of flash: confirmed - the ECU refuses a read at 0x%05X." % SIZE)
+            elif bytes(past) == bytes(image[:len(past)]):
+                print("  end of flash: confirmed - 0x%05X mirrors address 0." % SIZE)
+            else:
+                print("  WARNING: the ECU also answers a read at 0x%05X, past the %s used (from %s). Its flash may "
+                      "be bigger, so this file may be INCOMPLETE. %s" % (SIZE, ecu_profile.format_size(SIZE), size_src,
+                      "The chip text may not name the real chip; do not rely on this file as a full backup."
+                      if size_src.startswith("the chip") else
+                      "Check ECU Size / Processor in Supported Calibrations before relying on it."))
+                warns.append("the ECU answers past %s, so this file may be incomplete" % ecu_profile.format_size(SIZE))
+                new = _tagged_path(out_path, ["INCOMPLETE"])
+                try:
+                    os.replace(out_path, new)
+                    out_path = new
+                    print("  renamed: %s" % out_path)
+                except OSError as e:
+                    print("  could not rename the file to mark it INCOMPLETE (%s)." % e)
+        _emit("read", path=out_path, ecu_id=name_id, size=len(image), warn="; ".join(warns))
         print("  " + ecu_profile.format_tuneinfo(ecu_profile.tuneinfo_read(image), ecu_profile.TUNE_ON_ECU))
         print("  " + ecu_profile.format_vq_header(image))
-        if ref is not None and do_diff:
+        if ref is not None and do_diff and len(ref) != len(image):
+            print("  vs %s: not compared - it is %s, this read is %s." %
+                  (verify_path, ecu_profile.format_size(len(ref)), ecu_profile.format_size(len(image))))
+        elif ref is not None and do_diff:
             buf = image            # verify the assembled image
             diffs = []
             i = 0
@@ -1397,13 +1630,20 @@ def _ecu_info_run(t):
     print("  ECU ID @0x8204 : %s" % (cf if cf else none if cf == "" else "(could not read)"))
     chip, chip_ok = diag.read_chip_id(t, session=False)
     print("  Chip      : %s" % (chip if chip else "(none found in the loader)" if chip_ok else "(could not read)"))
-    if chip and (ecu_profile.chip_read_problem(chip) or ecu_profile.chip_note(chip)):
-        print("  NOTE: %s." % (ecu_profile.chip_read_problem(chip) or ecu_profile.chip_note(chip)))
     # the write gate goes by the flash ID when both copies agree, else by the OBD Cal ID
     gate_id = cf if (cf and "/" not in cf) else info.get("cal_id")
     supported = load_supported()[0]
+    chip_n = ecu_profile.chip_note(chip, ecu_profile.match_supported(gate_id, supported) if gate_id else None)
+    if chip_n:
+        print("  NOTE: %s." % chip_n)
     status = supported_status(gate_id, supported) if gate_id else "unknown - no Cal ID could be read"
     print("  Write gate: %s" % status)
+    flash_n, flash_src, flash_why, flash_notes = size_plan(chip, gate_id)
+    print("  Flash     : %s" % (("%s (from %s)" % (ecu_profile.format_size(flash_n), flash_src)) if flash_n else
+                                "unknown - %s" % flash_why))
+    for n in flash_notes:
+        print("  NOTE: %s." % n)
+    size_note = "; ".join(flash_notes)
     img, ok_hdr, ok_ti = diag.read_patch_info_image(t)
     tune = (ecu_profile.format_tuneinfo(ecu_profile.tuneinfo_read(img), ecu_profile.TUNE_ON_ECU) if ok_ti else
             "%s : (could not read 0x%05X from the ECU)" % (ecu_profile.TUNE_ON_ECU, ecu_profile.TUNEINFO_ADDR))
@@ -1418,6 +1658,7 @@ def _ecu_info_run(t):
         print("  NOTE: the battery is below the %.2f V minimum for a write - connect a charger before writing." % bmin)
     _emit("identity", ecu_name=info.get("ecu_name") or "", cal_id=info.get("cal_id") or "",
           cvn=info.get("cvn") or "", ecu_id=(cf if cf else "" if cf == "" else None), chip=chip or "",
+          flash=(ecu_profile.format_size(flash_n) if flash_n else ""), size_note=size_note,
           supported=bool(gate_id and ecu_profile.match_supported(gate_id, supported)), gate=status,
           tune=tune.split(":", 1)[1].strip(), vq_patch=vqp.split(":", 1)[1].strip(),
           battery=batt, battery_min=bmin, battery_why=batt_why)
@@ -1442,6 +1683,51 @@ def _dtc_run(t):
     _emit("dtc", responded=responded,
           **{name: (d[name]["codes"] if d.get(name) else None) for name in ("stored", "pending", "permanent")})
     return 0 if responded else 1
+
+
+def do_find_checksums(path, log=print):
+    """Find where a .bin keeps its checksums (no hardware): which checksum layout in Supported Calibrations fits it,
+    and a Checksum Layout cell for the checks a search of the file finds. Returns 0 when it found a usable one."""
+    load_supported()
+    try:
+        data = open(path, "rb").read()
+    except OSError as e:
+        log("Could not read %s (%s)." % (path, e))
+        return 1
+    log("Checksums of %s  (%s, Cal ID %s)" % (os.path.basename(path), ecu_profile.format_size(len(data)),
+                                              ecu_profile.image_ecu_id(data) or "not readable"))
+    layout, how, note = ecu_profile.layout_for(data)
+    if layout:
+        rows = ecu_profile.all_checksum_rows(data, layout)
+        bad = [r["name"] for r in rows if not r["ok"]]
+        log("  Supported Calibrations: the %s layout fits it (by %s; %s); %s." % (
+            layout["name"], how, "marked Yes" if layout["proven"] else "not marked Yes",
+            ("all %d checks valid" % len(rows)) if not bad else "%d of %d checks wrong: %s" % (len(bad), len(rows),
+                                                                                              ", ".join(bad))))
+    else:
+        log("  Supported Calibrations: %s." % note)
+    found, lines = ecu_profile.find_checksum_layout(data)
+    log("  Search of the file:")
+    for ln in lines:
+        log("    " + ln)
+    if not found:
+        log("  No usable layout was found: its checks are of a kind VQ_Flasher does not search for, or this file's "
+            "checksums are wrong. Use a stock read of the ECU.")
+        return 1
+    log("  Checksum Layout cell (every check in it is valid on this file):")
+    log("    " + ecu_profile.format_layout(found))
+    key = lambda l: (sorted(l["match"]), sorted((c["kind"], c["at"], str(c["lo"]), str(c["hi"]), sorted(c["skip"]))
+                                                for c in l["checks"]), l.get("loader"))
+    if layout and key(layout) == key(found):
+        log("  It is the same as the %s layout row in Supported Calibrations%s." % (
+            layout["name"], "" if layout["proven"] else ", which is not marked Yes yet: confirm its checks in the "
+            "program first"))
+        return 0
+    log("  To use it, add a 'checksum layout' row to Supported Calibrations: this cell in Checksum Layout, the Cal ID "
+        "in latest_rom_id. Before marking that row Yes, confirm each check in the program (the routine that reads "
+        "its stored word). The search finds only the kinds VQ_Flasher knows, so a check of another kind would be "
+        "missed, and a write would then set a trouble code at key-on.")
+    return 0
 
 
 def do_vin(dll):
@@ -2539,10 +2825,9 @@ def main():
     g.add_argument("--firmware", help="the 1 MiB .bin image")
     g.add_argument("--arm", help='type "%s" to allow a write' % FLASH_CONFIRM_PHRASE)
     g.add_argument("--supported-cals", dest="supported_cals",
-                   help="Supported Calibrations CSV for the calibration details shown with a write (default: the "
-                        "one set in Settings, else '%s' next to the launcher). The calibrations that may be "
-                        "written are built into VQ_Flasher: %s" % (ecu_profile.SUPPORTED_CSV_NAME,
-                                                                   ", ".join(ecu_profile.SUPPORTED_CAL_IDS)))
+                   help="Supported Calibrations CSV (default: the "
+                        "one set in Settings, else '%s' next to the launcher). It decides what may be "
+                        "written: rows marked Yes, with their ECU Size and Processor, and checksum layout rows marked Yes" % ecu_profile.SUPPORTED_CSV_NAME)
     g.add_argument("--min-volts", dest="min_volts", metavar="V",
                    help="refuse the write when the battery reads below V volts, %.0f-%.0f (default: the "
                         "value set in Settings, else %.1f)" % (BATT_MIN_RANGE + (BATT_MIN_DEFAULT,)))
@@ -2553,6 +2838,10 @@ def main():
     g.add_argument("--out", dest="out_path", help="apply-patch: output path")
     g.add_argument("--force", action="store_true",
                    help="apply-patch: override a guard refusal (base already carries this patch)")
+
+    g.add_argument("--find-checksums", dest="find_checksums", metavar="FILE",
+                   help="find where a .bin keeps its checksums and print a Checksum Layout cell for Supported "
+                        "Calibrations")
 
     g = ap.add_argument_group("other")
     g.add_argument("--version", action="version", version="%s %s" % (APP_TITLE, APP_VERSION))
@@ -2572,6 +2861,9 @@ def main():
         _BATT_MIN_OVERRIDE[0] = args.min_volts
     if args.selftest:
         return do_selftest()
+    load_supported()                                  # sets the checksum layouts every check below uses
+    if args.find_checksums:
+        return do_find_checksums(args.find_checksums)
     if args.list:
         do_list()
         return 0

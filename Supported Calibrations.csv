@@ -1,216 +1,220 @@
-﻿VQ_Flasher Supported,record_type,model,model_year,latest_software_pn,latest_rom_id,older_or_service_pns_that_flash_to_it,drive,trans,cruise,vdc,emissions,fuel_or_other,techinfo_config,bulletins,source,notes
-,reference,,,,,,,,,,,,,,,"VQ_Flasher: the calibrations it may write are built into the program (SUPPORTED_CAL_IDS in app\ecu_profile.py: 19BE2A, 19BE2B, 19BE2C); this file only adds the details shown beside each. The VQ_Flasher Supported column mirrors that list (Yes on the rows it covers: the row's latest_rom_id and each older revision in older_or_service_pns_that_flash_to_it, read as 1 + the suffix, 9BE2A = 19BE2A). The image and the ECU must report the same Cal ID. Reading, logging and diagnostics are never gated by this list."
-,reference,,,,,,,,,,,,,,,"VQ_Flasher: a calibration is added only once it is proven on a vehicle with VQ_Flasher (the checksum layout and the write path are verified per calibration): in SUPPORTED_CAL_IDS, and marked Yes here."
-,calibration,Xterra,2005-2006,23710-EA20B,1EA20B,EA200; EA20A,2WD,AT,Yes,,,,,,CAT,Catalog text: Xterra
-,calibration,Xterra+Frontier,2005-2006,23710-EA23B,1EA23B,EA215; EA23A,2WD,AT,No,,,,,,CAT+INF,
-,calibration,Xterra+Frontier,2005-2006,23710-EA24B,1EA24B,EA220; EA24A,4WD,AT,Yes,,,,,,CAT,
-,calibration,Xterra,2005-2006,23710-EA26B,1EA26B,EA265; EA26A,4WD,AT,No,,,,,,CAT,Catalog text: Xterra
-,calibration,Xterra,2005-2006,23710-EA63B,1EA63B,EA600; EA63A,2WD,MT,Yes,,,,,,CAT,Catalog text: Xterra
-,calibration,Xterra+Frontier,2005-2006,23710-EA64B,1EA64B,EA605; EA64A,2WD,MT,No,,,,,,CAT+INF,CAT text mixes Xterra and Frontier
-,calibration,Xterra+Frontier,2005-2006,23710-EA65B,1EA65B,EA665; EA65A,4WD,MT,Yes,,,,,,CAT,
-,calibration,Xterra,2005-2006,23710-EA66B,1EA66B,EA670; EA66A,4WD,MT,No,,,,,,CAT,Catalog text: Xterra
-,calibration,Frontier,2005-2006,23710-EA21B,1EA21B,EA205; EA21A,2WD,AT,Yes,,,,,,CAT (low),Catalog text says Frontier; Pair of Xterra EA20; RomRaider def exists for 1EA21A
-,calibration,Frontier,2005-2006,23710-EA29B,1EA29B,EA280; EA29A,2WD,MT,Yes,,,,,,CAT (low),Catalog text says Frontier
-,calibration,Xterra or Frontier (unclear),2005-2006,23710-EA22B,1EA22B,EA210; EA22A,?,?,No,,,,,,CAT (low),Model unclear
-,calibration,Xterra or Frontier (unclear),2005-2006,23710-EA28B,1EA28B,EA275; EA28A,2WD,MT,Yes,,,,,,CAT (low),Model unclear
-,calibration,Frontier,2005,23710-EA25B,1EA25B,EA260; EA25A,4WD (INF),AT (INF),Yes,No,,,,,CAT+INF,"CAT: exc. ESC, exc. active diff, cruise"
-,calibration,Frontier,2005,23710-EA27B,1EA27B,EA270; EA27A,4WD,AT,No,,,,,,CAT,Pair of Xterra EA26
-,calibration,Frontier,2005,23710-EA67B,1EA67B,EA675; EA67A,4WD,MT (INF),Yes,,,,,,CAT+INF,Pair of Xterra EA65
-,calibration,Frontier,2005,23710-EA68B,1EA68B,EA680; EA68A,4WD,MT,No,,,,,,CAT,Pair of Xterra EA66
-,excluded,Frontier,2005-2010,EA00-EA03; ZP00-ZP03; ZP60-ZP63; ZS10-ZS13; 9BF1/3/5/7,,,,,,,,,,,TI+CAT,"QR25DE 4-cylinder Frontier ECMs, left out"
-,calibration,Xterra+Frontier,2006 (INF),23710-ZP12A,1ZP12A,,2WD,MT,Yes,,,,,,CAT,Catalog says cruise - an exception to the even = no-cruise pattern
-,calibration,Xterra,2006 (INF),23710-ZP13A,1ZP13A,,2WD,MT,Yes,,,,,,CAT,
-,calibration,Xterra,2006 (INF),23710-ZP16A,1ZP16A,,2WD,AT,No,,,,,,CAT,
-,calibration,Xterra,2006 (INF),23710-ZP17A,1ZP17A,,2WD,AT,Yes,,,,,,CAT,
-,calibration,Xterra,2006 (INF),23710-ZP32A,1ZP32A,,4WD,MT,No,,,,,,CAT,
-,calibration,Xterra+Frontier,2006 (INF),23710-ZP33A,1ZP33A,ZP33B,4WD,MT,Yes,,,,,,CAT+RR,RomRaider: X-Terra/Frontier 05-07 MT
-,calibration,Xterra,2006 (INF),23710-ZP36A,1ZP36A,,4WD,AT,No,,,,,,CAT,
-,calibration,Xterra+Frontier,2006 (INF),23710-ZP37A,1ZP37A,ZP37B,4WD,AT? (conflict),Yes,,,,,,CAT vs RR,Catalog says A/T; RomRaider says MT; The Xterra/Frontier numbering pattern (6/7 = Xterra A/T) supports A/T
-,calibration,Frontier,2006,23710-ZP10A,1ZP10A,,2WD,MT,No,,,,,,CAT,No supersession found
-,calibration,Frontier,2006,23710-ZP11A,1ZP11A,,2WD (INF),MT (INF),Yes,,,,,,CAT+INF,"CAT: cruise, no active diff"
-,calibration,Frontier,2006,23710-ZP14A,1ZP14A,,2WD,AT,No,,,,,,CAT,
-,calibration,Frontier,2006,23710-ZP15A,1ZP15A,,2WD (INF),AT (INF),Yes,,,,,,CAT+INF,
-,calibration,Frontier,2006,23710-ZP30A,1ZP30A,,4WD,MT,No,,,,,,CAT,
-,calibration,Frontier,2006,23710-ZP31A,1ZP31A,,4WD,MT (INF),Yes,No,,,,,CAT+INF,"CAT: 4WD, cruise, no dynamic control"
-,calibration,Frontier,2006,23710-ZP34A,1ZP34A,,4WD,AT,No,No,,,,,CAT,
-,calibration,Frontier,2006,23710-ZP35A,1ZP35A,,4WD (INF),AT (INF),Yes,No,,,,,CAT+INF,
-,calibration,Xterra,2007 early (to 09/2006),23710-ZP50D,1ZP50D,,4WD,AT,Yes,,,,,,CAT,"Not in TechInfo; TechInfo ZP50A/B (flash to ZP50C/E) fit the 2007 Pathfinder per the catalog, not the Xterra"
-,calibration,Xterra,2007 early (to 09/2006),23710-ZP52D,1ZP52D,,4WD,MT,Yes,,,,,,CAT,Not in TechInfo
-,calibration,Xterra,2007 early (to 09/2006),23710-ZP54D,1ZP54D,,2WD,AT,Yes,,,,,,CAT,Not in TechInfo
-,calibration,Xterra,2007 early (to 09/2006),23710-ZP56D,1ZP56D,,2WD,MT,Yes,,,,,,CAT+INF,Not in TechInfo
-,calibration,Xterra+Frontier,2007-2008,23710-ZP51C,1ZP51C,ZP51A,4WD,AT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra,2007-2008,23710-ZP51E,1ZP51E,ZP51B,4WD,AT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra+Frontier,2007-2008,23710-ZP53C,1ZP53C,ZP53A,4WD,MT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra,2007-2008,23710-ZP53E,1ZP53E,ZP53B,4WD,MT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra,2007-2008,23710-ZP55C,1ZP55C,ZP55A,2WD,AT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra,2007-2008,23710-ZP55E,1ZP55E,ZP55B,2WD,AT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra+Frontier,2007-2008,23710-ZP57C,1ZP57C,ZP57A,2WD,MT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Xterra,2007-2008,23710-ZP57E,1ZP57E,ZP57B,2WD,MT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,
-,calibration,Frontier,2007,23710-ZP52C,1ZP52C,ZP52A,4WD,AT (INF),Yes,,,,,NTB08-103,TI+CAT+INF,TechInfo: use ONLY with NTB08-103
-,calibration,Frontier,2007,23710-ZP52E,1ZP52E,ZP52B,4WD,AT (INF),No (INF),,,,,NTB08-103,TI+CAT+INF,
-,calibration,Frontier,2007,23710-ZP54C,1ZP54C,ZP54A,4WD,MT,Yes (INF),,,,,NTB08-103,TI+CAT+INF,
-,calibration,Frontier,2007,23710-ZP54E,1ZP54E,ZP54B,4WD,MT,No,,,,,NTB08-103,TI+CAT,"CAT: 4wd manual, without cruise, with ABLS"
-,calibration,Frontier,2007,23710-ZP56C,1ZP56C,ZP56A,2WD,AT,Yes,,,,,NTB08-103,TI+CAT,
-,calibration,Frontier,2007,23710-ZP56E,1ZP56E,ZP56B,2WD,AT,No,,,,,NTB08-103,TI+CAT,
-,calibration,Frontier,2007,23710-ZP58C,1ZP58C,ZP58A,2WD,MT,Yes (INF),,,,,NTB08-103,TI+CAT+INF,
-,calibration,Frontier,2007,23710-ZP58E,1ZP58E,ZP58B,2WD,MT,No,,,,,NTB08-103,TI+CAT,
-,calibration,Xterra+Frontier,2008,23710-ZS40B,1ZS40B,ZS40A; ZS02A; ZS02C,4WD,AT,Yes,Yes,,,N50D40 08MY VQ40DE 4WD AT ASCD VDC,,TI,
-,calibration,Xterra+Frontier,2008,23710-ZS44B,1ZS44B,ZS44A; ZS04A; ZS04C,4WD,MT,Yes,Yes,,,N50D40 08MY VQ40DE 4WD MT ASCD VDC,,TI,
-,calibration,Xterra+Frontier,2008,23710-ZS20B,1ZS20B,ZS20A; ZS06A; ZS06C,2WD,AT,Yes,Yes,,,N50D40 08MY VQ40DE 2WD AT ASCD VDC,,TI,
-,calibration,Xterra+Frontier,2008,23710-ZS24B,1ZS24B,ZS24A; ZS08A; ZS08C,2WD,MT,Yes,Yes,,,N50D40 08MY VQ40DE 2WD MT ASCD VDC,,TI,
-,calibration,Frontier,2008,23710-ZS41B,1ZS41B,ZS41A; ZS02B; ZS02D,4WD,AT,No,Yes,,,D40 08MY 4WD AT VDC,,TI,
-,calibration,Frontier,2008,23710-ZS42B,1ZS42B,ZS42A; ZS03A; ZS03C,4WD,AT,Yes,No,,,D40 08MY 4WD AT ASCD,,TI,
-,calibration,Frontier,2008,23710-ZS43B,1ZS43B,ZS43A; ZS03B; ZS03D,4WD,AT,No,No,,,D40 08MY 4WD AT,,TI,
-,calibration,Frontier,2008,23710-ZS45B,1ZS45B,ZS45A; ZS04B; ZS04D,4WD,MT,No,Yes,,,D40 08MY 4WD MT VDC,,TI,
-,calibration,Frontier,2008,23710-ZS46B,1ZS46B,ZS46A; ZS05A; ZS05C,4WD,MT,Yes,No,,,D40 08MY 4WD MT ASCD,,TI,
-,calibration,Frontier,2008,23710-ZS47B,1ZS47B,ZS47A; ZS05B; ZS05D,4WD,MT,No,No,,,D40 08MY 4WD MT,,TI,
-,calibration,Frontier,2008,23710-ZS21B,1ZS21B,ZS21A; ZS06B; ZS06D,2WD,AT,No,Yes,,,D40 08MY 2WD AT VDC,,TI,
-,calibration,Frontier,2008,23710-ZS22B,1ZS22B,ZS22A; ZS07A; ZS07C,2WD,AT,Yes,No,,,D40 08MY 2WD AT ASCD,,TI,
-,calibration,Frontier,2008,23710-ZS23B,1ZS23B,ZS23A; ZS07B; ZS07D,2WD,AT,No,No,,,D40 08MY 2WD AT,,TI,
-,calibration,Frontier,2008,23710-ZS25B,1ZS25B,ZS25A; ZS08B; ZS08D,2WD,MT,No,Yes,,,D40 08MY 2WD MT VDC,,TI,
-,calibration,Frontier,2008,23710-ZS26B,1ZS26B,ZS26A; ZS09A; ZS09C,2WD,MT,Yes,No,,,D40 08MY 2WD MT ASCD,,TI,
-,calibration,Frontier,2008,23710-ZS27B,1ZS27B,ZS27A; ZS09B; ZS09D,2WD,MT,No,No,,,D40 08MY 2WD MT,,TI,
-,calibration,Xterra+Frontier,2009,23710-ZL30B,1ZL30B,ZL30A; ZL00A,4WD,AT,Yes,Yes,NAM,,NAM N50D40 09MY 4WD AT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif.
-,calibration,Xterra+Frontier,2009,23710-ZL32B,1ZL32B,ZL32A; ZL00C,4WD,AT,Yes,Yes,FED,,FED N50D40 09MY 4WD AT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2009,23710-ZL31B,1ZL31B,ZL31A; ZL02A,4WD,MT,Yes,Yes,NAM,,NAM N50D40 09MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif.
-,calibration,Xterra+Frontier,2009,23710-ZL33B,1ZL33B,ZL33A; ZL02C,4WD,MT,Yes,Yes,FED,,FED N50D40 09MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2009,23710-ZL04B,1ZL04B,ZL04A,2WD,AT,Yes,Yes,NAM,,NAM N50D40 09MY 2WD AT 2ROW ASCD VDC,,TI,
-,calibration,Xterra+Frontier,2009,23710-ZL04D,1ZL04D,ZL04C,2WD,AT,Yes,Yes,FED,,FED N50D40 09MY 2WD AT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2009,23710-ZL06B,1ZL06B,ZL06A,2WD,MT,Yes,Yes,NAM,,NAM N50D40 09MY 2WD MT 2ROW ASCD VDC,,TI,
-,calibration,Xterra+Frontier,2009,23710-ZL06D,1ZL06D,ZL06C,2WD,MT,Yes,Yes,FED,,FED N50D40 09MY 2WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict)
-,calibration,Frontier,2009,23710-ZL60B,1ZL60B,ZL60A; ZL01A,4WD,AT,Yes,No,NAM,,D40 4WD AT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL64B,1ZL64B,ZL64A; ZL01C,4WD,AT,Yes,No,FED,,D40 4WD AT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL61B,1ZL61B,ZL61A; ZL01B,4WD,AT,No,No,NAM,,D40 4WD AT,,TI,
-,calibration,Frontier,2009,23710-ZL65B,1ZL65B,ZL65A; ZL01D,4WD,AT,No,No,FED,,D40 4WD AT,,TI,
-,calibration,Frontier,2009,23710-ZL62B,1ZL62B,ZL62A; ZL03A,4WD,MT,Yes,No,NAM,,D40 4WD MT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL66B,1ZL66B,ZL66A; ZL03C,4WD,MT,Yes,No,FED,,D40 4WD MT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL63B,1ZL63B,ZL63A; ZL03B,4WD,MT,No,No,NAM,,D40 4WD MT,,TI,
-,calibration,Frontier,2009,23710-ZL67B,1ZL67B,ZL67A; ZL03D,4WD,MT,No,No,FED,,D40 4WD MT,,TI,
-,calibration,Frontier,2009,23710-ZL28A,1ZL28A,ZL05A,2WD,AT,Yes,No,NAM,,D40 2WD AT ASCD,,TI,"In 2009 the 2WD Frontier-only letter is a variant, not a revision (ZL28A/B/C/D = NAM cruise / NAM / FED cruise / FED); same for ZL29"
-,calibration,Frontier,2009,23710-ZL28B,1ZL28B,ZL05B,2WD,AT,No,No,NAM,,D40 2WD AT,,TI,
-,calibration,Frontier,2009,23710-ZL28C,1ZL28C,ZL05C,2WD,AT,Yes,No,FED,,D40 2WD AT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL28D,1ZL28D,ZL05D,2WD,AT,No,No,FED,,D40 2WD AT,,TI,
-,calibration,Frontier,2009,23710-ZL29A,1ZL29A,ZL07A,2WD,MT,Yes,No,NAM,,D40 2WD MT ASCD,,TI,See ZL28A: letter = variant
-,calibration,Frontier,2009,23710-ZL29B,1ZL29B,ZL07B,2WD,MT,No,No,NAM,,D40 2WD MT,,TI,
-,calibration,Frontier,2009,23710-ZL29C,1ZL29C,ZL07C,2WD,MT,Yes,No,FED,,D40 2WD MT ASCD,,TI,
-,calibration,Frontier,2009,23710-ZL29D,1ZL29D,ZL07D,2WD,MT,No,No,FED,,D40 2WD MT,,TI,
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZL87A,1ZL87A,ZZ70A; ZZ70C,4WD,AT,Yes,,50S,,N50/D40 10MY VQ40DE 50S AT 4WD ASCD,NTB13-021,TI+TSB,
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ70E,1ZZ70E,ZZ70B; ZZ70D,4WD,AT,Yes,,50S,,N50/D40 10MY VQ40DE 50S AT 4WD ASCD,NTB13-021,TI+TSB,B-chain (07/26/2010 running change)
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZL48A,1ZL48A,ZZ82A; ZZ82C,4WD,AT,Yes,,FED,,N50/D40 10MY VQ40DE FED AT 4WD ASCD,NTB13-021,TI+TSB,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ82E,1ZZ82E,ZZ82B; ZZ82D,4WD,AT,Yes,,FED,,N50/D40 10MY VQ40DE FED AT 4WD ASCD,NTB13-021,TI+TSB,B-chain
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZZ73C,1ZZ73C,ZZ73A,4WD,MT,Yes,Yes,50S,,50S N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif. (conflict)
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ73D,1ZZ73D,ZZ73B,4WD,MT,Yes,Yes,50S,,50S N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,B-chain
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZZ85C,1ZZ85C,ZZ85A,4WD,MT,Yes,Yes,FED,,FED N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ85D,1ZZ85D,ZZ85B,4WD,MT,Yes,Yes,FED,,FED N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,B-chain
-,calibration,Xterra+Frontier,2010,23710-ZZ79C,1ZZ79C,ZZ79A,2WD,MT,Yes,Yes,50S,,50S N50D40 10MY 2WD MT 2ROW ASCD VDC,,TI,Catalog also lists ZZ79B (not in TI)
-,calibration,Xterra+Frontier,2010,23710-ZL45C,1ZL45C,ZL45A,2WD,MT,Yes,Yes,FED,,FED N50D40 10MY 2WD MT 2ROW ASCD VDC,,TI,Catalog also lists ZL45B (not in TI)
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZL88A,1ZL88A,ZZ76A; ZZ76C,2WD,AT,Yes,,50S,,D40 10MY VQ40DE 50S AT 2WD ASCD,NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ76E,1ZZ76E,ZZ76B; ZZ76D,2WD,AT,Yes,,50S,,D40 10MY VQ40DE 50S AT 2WD ASCD,NTB13-021,TI+CAT,B-chain
-,calibration,Xterra+Frontier,2010 (to 07/26/2010),23710-ZL49A,1ZL49A,ZZ88A; ZZ88C,2WD,AT,Yes,,FED,,D40 10MY VQ40DE FED AT 2WD ASCD,NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra
-,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),23710-ZZ88E,1ZZ88E,ZZ88B; ZZ88D,2WD,AT,Yes,,FED,,D40 10MY VQ40DE FED AT 2WD ASCD,NTB13-021,TI+CAT,B-chain
-,calibration,Frontier,2010,23710-ZZ83D,1ZZ83D,ZZ83A; ZZ83C,4WD,AT,No,,50S,,D40 AT 4WD,NTB13-021,TI,
-,calibration,Frontier,2010,23710-ZZ84D,1ZZ84D,ZZ84A; ZZ84C,4WD,AT,No,,FED,,D40 AT 4WD,NTB13-021,TI,
-,calibration,Frontier,2010,23710-ZZ89D,1ZZ89D,ZZ89A; ZZ89C,2WD,AT,No,,50S,,D40 AT 2WD,NTB13-021,TI,
-,calibration,Frontier,2010,23710-ZL44D,1ZL44D,ZL44A; ZL44C,2WD,AT,No,,FED,,D40 AT 2WD,NTB13-021,TI,
-,calibration,Frontier,2010,23710-ZZ75C,1ZZ75C,ZZ75A,4WD,MT,No,Yes,50S,,D40 4WD MT VDC,,TI,
-,calibration,Frontier,2010,23710-ZZ75D,1ZZ75D,ZZ75B,4WD,MT,No,Yes,50S,,D40 4WD MT VDC,,TI,B-chain
-,calibration,Frontier,2010,23710-ZZ87C,1ZZ87C,ZZ87A,4WD,MT,No,Yes,FED,,D40 4WD MT VDC,,TI,
-,calibration,Frontier,2010,23710-ZZ81C,1ZZ81C,ZZ81A,2WD,MT,No,Yes,50S,,D40 2WD MT VDC,,TI,
-,calibration,Frontier,2010,23710-ZL47C,1ZL47C,ZL47A,2WD,MT,No,Yes,FED,,D40 2WD MT VDC,,TI,
-,calibration,Xterra+Frontier,2011,23710-9BA0B,19BA0B,9BA0A,4WD,AT,Yes,,50S,,N50/D40 11MY VQ40DE 50S AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,
-,calibration,Xterra+Frontier,2011,23710-9CA1B,19CA1B,9CA1A,4WD,AT,Yes,,FED,,N50/D40 11MY VQ40DE FED AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2011,23710-9BA3B,19BA3B,9BA3A,4WD,MT,Yes,,50S,,N50/D40 11MY VQ40DE 50S MT 4WD ASCD,NTB12-051,TI+TSB,Catalog labels Exc.Calif. (conflict)
-,calibration,Xterra+Frontier,2011,23710-ZL70B,1ZL70B,ZL70A,4WD,MT,Yes,,FED,,N50/D40 11MY VQ40DE FED MT 4WD ASCD,NTB12-051,TI+TSB,Catalog labels Calif. (conflict)
-,calibration,Xterra+Frontier,2011,23710-ZL85B,1ZL85B,ZL85A,2WD,AT,Yes,,50S,,D40 11MY VQ40DE 50S AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra
-,calibration,Xterra+Frontier,2011,23710-ZL86B,1ZL86B,ZL86A,2WD,AT,Yes,,FED,,D40 11MY VQ40DE FED AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra
-,calibration,Frontier,2011,23710-9BA2B,19BA2B,9BA2A,4WD,AT,No,,50S,,D40 AT 4WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-9CA2B,19CA2B,9CA2A,4WD,AT,No,,FED,,D40 AT 4WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-9BA4B,19BA4B,9BA4A,4WD,MT,No,,50S,,D40 MT 4WD,NTB12-051,TI,
-,calibration,Frontier,2011,23710-ZL71B,1ZL71B,ZL71A,4WD,MT,No,,FED,,D40 MT 4WD,NTB12-051,TI,
-,calibration,Frontier,2011,23710-9BA5B,19BA5B,9BA5A,2WD,AT,Yes,,50S,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-ZL72B,1ZL72B,ZL72A,2WD,AT,Yes,,FED,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-9BA7B,19BA7B,9BA7A,2WD,AT,No,,50S,,D40 AT 2WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-ZL73B,1ZL73B,ZL73A,2WD,AT,No,,FED,,D40 AT 2WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2011,23710-9BA8B,19BA8B,9BA8A,2WD,MT,Yes,,50S,,D40 MT 2WD ASCD,NTB12-051,TI,
-,calibration,Frontier,2011,23710-ZL74B,1ZL74B,ZL74A,2WD,MT,Yes,,FED,,D40 MT 2WD ASCD,NTB12-051,TI,
-,calibration,Frontier,2011,23710-9BA9B,19BA9B,9BA9A,2WD,MT,No,,50S,,D40 MT 2WD,NTB12-051,TI,
-,calibration,Frontier,2011,23710-ZL75B,1ZL75B,ZL75A,2WD,MT,No,,FED,,D40 MT 2WD,NTB12-051,TI,
-,calibration,Xterra+Frontier,2012,23710-9BD0C,19BD0C,9BD0A; 9BD0B,4WD,AT,Yes,,50S,,N50/D40 12MY VQ40DE 50S AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,
-,calibration,Xterra+Frontier,2012,23710-9BE0C,19BE0C,9BE0A; 9BE0B,4WD,AT,Yes,,FED,,N50/D40 12MY VQ40DE FED AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,
-,calibration,Xterra+Frontier,2012,23710-9BD2C,19BD2C,9BD2A; 9BD2B,4WD,MT,Yes,,50S,,N50/D40 12MY VQ40DE 50S MT 4WD ASCD,NTB12-051,TI+TSB,Also (wrongly) in A/T-only NTB13-021 table
-Yes,calibration,Xterra+Frontier,2012,23710-9BE2C,19BE2C,9BE2A; 9BE2B,4WD,MT (6-speed),Yes,,FED,,N50/D40 12MY VQ40DE FED MT 4WD ASCD,NTB12-051,TI+TSB+ECU,9BE2C is the latest revision; 9BE2A and 9BE2B flash to it. VQ_Flasher: proven on a vehicle on 19BE2A (calibration and full writes); 19BE2B / 19BE2C not yet written with it
-,calibration,Xterra+Frontier,2012,23710-9CD1C,19CD1C,9CD1A; 9CD1B,2WD,AT,Yes,,50S,,D40 12MY VQ40DE 50S AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra
-,calibration,Xterra+Frontier,2012,23710-9CD2C,19CD2C,9CD2A; 9CD2B,2WD,AT,Yes,,FED,,D40 12MY VQ40DE FED AT 2WD ASCD,NTB12-051; NTB13-021,TI+INF+CAT,TI labels D40 only; Xterra 2WD Fed by elimination
-,calibration,Frontier,2012,23710-9BD1C,19BD1C,9BD1A; 9BD1B,4WD,AT,No,,50S,,D40 AT 4WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BE1C,19BE1C,9BE1A; 9BE1B,4WD,AT,No,,FED,,D40 AT 4WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BD3C,19BD3C,9BD3A; 9BD3B,4WD,MT,No,,50S,,D40 MT 4WD,NTB12-051,TI,
-,calibration,Frontier,2012,23710-9BE3C,19BE3C,9BE3A; 9BE3B,4WD,MT,No,,FED,,D40 MT 4WD,NTB12-051,TI,
-,calibration,Frontier,2012,23710-9BD4C,19BD4C,9BD4A; 9BD4B,2WD,AT,Yes,,50S,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BE4C,19BE4C,9BE4A; 9BE4B,2WD,AT,Yes,,FED,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BD5C,19BD5C,9BD5A; 9BD5B,2WD,AT,No,,50S,,D40 AT 2WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BE5C,19BE5C,9BE5A; 9BE5B,2WD,AT,No,,FED,,D40 AT 2WD,NTB12-051; NTB13-021,TI,
-,calibration,Frontier,2012,23710-9BD6C,19BD6C,9BD6A; 9BD6B,2WD,MT,Yes,,50S,,D40 MT 2WD ASCD,NTB12-051,TI,
-,calibration,Frontier,2012,23710-9BE6C,19BE6C,9BE6A; 9BE6B,2WD,MT,Yes,,FED,,D40 MT 2WD ASCD,NTB12-051,TI,
-,calibration,Frontier,2012,23710-9BD7C,19BD7C,9BD7A; 9BD7B,2WD,MT,No,,50S,,D40 MT 2WD,NTB12-051,TI,
-,calibration,Frontier,2012,23710-9BE7C,19BE7C,9BE7A; 9BE7B,2WD,MT,No,,FED,,D40 MT 2WD,NTB12-051,TI,
-,calibration,Xterra+Frontier,2013,23710-9CF0C,19CF0C,9CF0A; 9CF0B,2WD,AT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM AT 2WD ASCD,NTB13-108a,TI+TSB,Blank 23710-9CF0A flashes to any 2013-2015 file
-,calibration,Xterra+Frontier,2013,23710-9CF2C,19CF2C,9CF2A; 9CF2B,4WD,AT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM AT 4WD ASCD,NTB13-108a,TI+TSB,
-,calibration,Xterra+Frontier,2013,23710-9CF4C,19CF4C,9CF4A; 9CF4B,4WD,MT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM MT 4WD ASCD,NTB13-108a,TI+TSB,
-,calibration,Frontier,2013,23710-9BF0C,19BF0C,9BF0A; 9BF0B,2WD,MT,Yes,,NAM,,D40 MT 2WD ASCD,NTB13-108a,TI,
-,calibration,Frontier,2013,23710-9BF2C,19BF2C,9BF2A; 9BF2B,2WD,MT,No,,NAM,,D40 MT 2WD,NTB13-108a,TI,
-,calibration,Frontier,2013,23710-9BF4C,19BF4C,9BF4A; 9BF4B,2WD,AT,No,,NAM,,D40 AT 2WD,NTB13-108a,TI,
-,calibration,Frontier,2013,23710-9BF6C,19BF6C,9BF6A; 9BF6B,4WD,MT,No,,NAM,,D40 MT 4WD,NTB13-108a,TI,
-,calibration,Frontier,2013,23710-9BF8C,19BF8C,9BF8A; 9BF8B,4WD,AT,No,,NAM,,D40 AT 4WD,NTB13-108a,TI,
-,blank service ECM,Xterra+Frontier,2013-2015,23710-9CF0A,,,,,,,,,,,TI,Blank service ECM; flashes to any 2013-2015 file (9CF/9BF/9CJ/9CL). The Xterra notes recorded the 2015 blank as 23703-9CF0A; 23701-9BF/9CF/9CJ/9CL alternates also exist
-,calibration,Xterra+Frontier,2014,23710-9CJ0B,19CJ0B,9CJ0A,2WD,MT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM MT 2WD VDC ASCD,NTB13-108a,TI+TSB,
-,calibration,Xterra+Frontier,2014,23710-9CJ1B,19CJ1B,9CJ1A,2WD,AT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM AT 2WD VDC ASCD,NTB13-108a,TI+TSB,
-,calibration,Xterra+Frontier,2014,23710-9CJ2B,19CJ2B,9CJ2A,4WD,MT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM MT 4WD VDC ASCD,NTB13-108a,TI+TSB,
-,calibration,Xterra+Frontier,2014,23710-9CJ3B,19CJ3B,9CJ3A,4WD,AT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM AT 4WD VDC ASCD,NTB13-108a,TI+TSB,
-,calibration,Xterra+Frontier,2015,23710-9CL0A,19CL0A,,2WD,MT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM MT 2WD VDC ASCD,,TI,Blank-ECM tab only
-,calibration,Xterra+Frontier,2015,23710-9CL1A,19CL1A,,2WD,AT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM AT 2WD VDC ASCD,,TI,Blank-ECM tab only
-,calibration,Xterra+Frontier,2015,23710-9CL2A,19CL2A,,4WD,MT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM MT 4WD VDC ASCD,,TI,Blank-ECM tab only
-,calibration,Xterra+Frontier,2015,23710-9CL3A,19CL3A,,4WD,AT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM AT 4WD VDC ASCD,,TI,Blank-ECM tab only
-,calibration,Frontier,2016,23710-9BN0D,19BN0D,9BN0A; 9BN0B; 9BN0C,2WD,AT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM AT 2WD VDC ASCD,,TI,Blank 23710-9BM0A; CIII+ tab maps C to B
-,calibration,Frontier,2016,23710-9BN1D,19BN1D,9BN1A; 9BN1B; 9BN1C,2WD,MT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM MT 2WD VDC ASCD,,TI,
-,calibration,Frontier,2016,23710-9BN2D,19BN2D,9BN2A; 9BN2B; 9BN2C,4WD,AT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM AT 4WD VDC ASCD,,TI,
-,calibration,Frontier,2016,23710-9BN3D,19BN3D,9BN3A; 9BN3B; 9BN3C,4WD,MT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM MT 4WD VDC ASCD,,TI,
-,blank service ECM,Frontier,2016-2017,23710-9BM0A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BN (2016) or 9BG (2017); 23701-9BNxA alternates also exist
-,calibration,Frontier,2017,23710-9BG0C,19BG0C,9BG0A; 9BG0B,2WD,AT,Yes,Yes,NAM,GAS,D40 17MY AT 2WD,,TI,Blank 23710-9BM0A also maps to 9BG
-,calibration,Frontier,2017,23710-9BG1C,19BG1C,9BG1A; 9BG1B,2WD,MT,Yes,Yes,NAM,GAS,D40 17MY MT 2WD,,TI,
-,calibration,Frontier,2017,23710-9BG2C,19BG2C,9BG2A; 9BG2B,4WD,AT,Yes,Yes,NAM,GAS,D40 17MY AT 4WD,,TI,
-,calibration,Frontier,2017,23710-9BG3C,19BG3C,9BG3A; 9BG3B,4WD,MT,Yes,Yes,NAM,GAS,D40 17MY MT 4WD,,TI,
-,calibration,Frontier,2017,23710-9BG4C,19BG4C,9BG4A; 9BG4B,2WD,AT,Yes,Yes,NAM,FFV,D40 17MY AT 2WD FFV,,TI,
-,calibration,Frontier,2017,23710-9BG5C,19BG5C,9BG5A; 9BG5B,4WD,AT,Yes (ICC radar cruise),Yes,NAM,FFV,D40 17MY AT 4WD ICC FFV,,TI,
-,calibration,Frontier,2018,23710-9BP4C,19BP4C,9BP4A; 9BP4B,2WD,AT,Yes,Yes,NAM,GAS,D40 18MY AT 2WD GAS,,TI,Blank 23710-9BP1A
-,calibration,Frontier,2018,23710-9BP5B,19BP5B,9BP5A,2WD,MT,Yes,Yes,NAM,GAS,D40 18MY MT 2WD GAS,,TI,
-,calibration,Frontier,2018,23710-9BP6C,19BP6C,9BP6A; 9BP6B,4WD,AT,Yes,Yes,NAM,GAS,D40 18MY AT 4WD GAS,,TI,
-,calibration,Frontier,2018,23710-9BP7B,19BP7B,9BP7A,4WD,MT,Yes,Yes,NAM,GAS,D40 18MY MT 4WD GAS,,TI,
-,calibration,Frontier,2018,23710-9BP8C,19BP8C,9BP8A; 9BP8B,2WD,AT,Yes,Yes,NAM,FFV,D40 18MY AT 2WD FFV,,TI,
-,calibration,Frontier,2018,23710-9BP9C,19BP9C,9BP9A; 9BP9B,4WD,AT,Yes,Yes,NAM,FFV,D40 18MY AT 4WD FFV,,TI,
-,blank service ECM,Frontier,2018,23710-9BP1A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BP4-9BP9
-,calibration,Frontier,2019,23710-9BS2C,19BS2C,9BS2A; 9BS2B,2WD,AT,Yes,Yes,NAM,GAS,D40 19MY AT 2WD GAS,,TI,
-,calibration,Frontier,2019,23710-9BS3C,19BS3C,9BS3A; 9BS3B,2WD,MT,Yes,Yes,NAM,GAS,D40 19MY MT 2WD GAS,,TI,
-,calibration,Frontier,2019,23710-9BS4C,19BS4C,9BS4A; 9BS4B,4WD,AT,Yes,Yes,NAM,GAS,D40 19MY AT 4WD GAS,,TI,
-,calibration,Frontier,2019,23710-9BS5C,19BS5C,9BS5A; 9BS5B,4WD,MT,Yes,Yes,NAM,GAS,D40 19MY MT 4WD GAS,,TI,
-,calibration,Frontier,2019,23710-9BS6C,19BS6C,9BS6A; 9BS6B,2WD,AT,Yes,Yes,NAM,FFV,D40 19MY AT 2WD FFV,,TI,
-,calibration,Frontier,2019,23710-9BS7C,19BS7C,9BS7A; 9BS7B,4WD,AT,Yes,Yes,NAM,FFV,D40 19MY AT 4WD FFV,,TI,
-,calibration,Frontier,2019,23710-9BS2D,19BS2D,,2WD,AT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY AT 2WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target
-,calibration,Frontier,2019,23710-9BS3D,19BS3D,,2WD,MT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY MT 2WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target
-,calibration,Frontier,2019,23710-9BS4D,19BS4D,,4WD,AT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY AT 4WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target
-,calibration,Frontier,2019,23710-9BS5D,19BS5D,,4WD,MT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY MT 4WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target
-,blank service ECM,Frontier,2019,23710-9BS0A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BS2-9BS7 (including the D w/o VIAS revisions)
-,excluded,Frontier,2020-2021,23710-9BT6 to 9BT9,,,,,,,,,,,TI,"VQ38DD 3.8 direct-injection V6, not VQ40DE (blank 23703-9BT0A). TechInfo labels the first A record ""VQ40DE"" - a carryover. 9CL4-9CL7 are 2024 Frontier VQ38DD numbers, unrelated to the 2015 9CL0-9CL3"
-,reference,,,,,,,,,,,,,,,"ROM / CAL ID = ""1"" + the 5-character suffix of the 23710- part number (23710-9BE2A = 19BE2A). The stock 19BE2A image stores ""19BE2A00000"" at 0x8204 (stock read: Tunes\STOCK BIN\19BE2A_STOCK_COPY.bin)"
-,reference,,,,,,,,,,,,,,,"The last letter is the software revision (9BE2A -> 9BE2B -> 9BE2C). latest_software_pn = the file CONSULT flashes today (TechInfo, queried 2026-12-05/07); repro file name = 23710 + suffix + .dat (e.g. 237109BE2C.dat)"
-,reference,,,,,,,,,,,,,,,"Service ECMs flash to a different software number (e.g. ZS02A -> ZS40B, ZL00A -> ZL30B, ZZ70A -> ZL87A); the catalog ""replaces"" direction is not the revision direction"
-,reference,,,,,,,,,,,,,,,emissions: FED = Federal 49-state (not California-legal); 50S = 50-state (California-legal); NAM = all states (one calibration per drive/trans from 2013)
-,reference,,,,,,,,,,,,,,,Emissions conflict 2009-2011: the parts catalog labels Calif./Exc.Calif. opposite to TechInfo for 2009-2011 4WD and 2010; TechInfo is trusted (a FED calibration cannot be the California one). A truck's under-hood VECI label would settle it
-,reference,,,,,,,,,,,,,,,"model: Xterra+Frontier = identical software in both (TechInfo ""N50/D40"" or ""D40/N50""). TechInfo labels the 2010-2012 2WD AT ASCD cals D40 only, but the catalog fits them to the Xterra"
-,reference,,,,,,,,,,,,,,,Equipment codes: ASCD = cruise; VDC = stability control; ICC = radar cruise; FFV = flex-fuel; GAS = gasoline only; VIAS = variable intake air system; 2ROW appears in the 2009-2010 TechInfo strings (meaning not confirmed)
-,reference,,,,,,,,,,,,,,,source: TI = Nissan TechInfo repro database (best); TSB = Nissan bulletin table; CAT = parts-catalog text; RR = RomRaider ROM list; INF = inferred from the numbering pattern; ECU = confirmed from a read of a vehicle's ECU. (INF) in a cell = that cell is inferred
-,reference,,,,,,,,,,,,,,,"Numbering pattern 2005-2007: Xterra and Frontier cals sit in pairs within a family. 2006: ZP1x = 2WD, ZP3x = 4WD; 0/1 Frontier MT, 2/3 Xterra MT, 4/5 Frontier AT, 6/7 Xterra AT; even = no cruise, odd = cruise. 2007: ZP5x odd = Xterra, even = Frontier"
-,reference,,,,,,,,,,,,,,,From 2014 every calibration includes cruise and VDC; FFV and ICC variants start in 2017; the VQ40DE Frontier ends with MY2019
-,reference,,,,,,,,,,,,,,,TechInfo public API (no login; worked via JS fetch from a nissan-techinfo.com page): https://techinfo.tweddletech.net/api/ecu/repro/search?tab=ciiip&prefix=23710&suffix=9BE2A  (tab = ciiip|blank|cii|c4; .../options?tab=ciiip&level=suffix&prefix=23710 lists all suffixes)
-,reference,,,,,,,,,,,,,,,"Bulletins: NTB12-051 (MIL P0101) https://static.nhtsa.gov/odi/tsbs/2014/SB-10044780-2778.pdf ; NTB13-021b (idle vibration, AT) https://static.nhtsa.gov/odi/tsbs/2017/MC-10109200-9999.pdf ; NTB13-108a (P0139/P0159) https://static.nhtsa.gov/odi/tsbs/2014/MC-10192322-9999.pdf ; NTB08-103 governs every ZP5x reflash (contents not found); NTB15-055: the CVN recalculates after a reflash (about 22 min idle speeds it up)"
-,reference,,,,,,,,,,,,,,,Other sources: https://parts.nissanusa.com ; https://www.nissanpartsdeal.com (Xterra and Frontier ECM catalogs) ; RomRaider stock ROM list https://www.romraider.com/forum/viewtopic.php?t=11098
-,reference,,,,,,,,,,,,,,,Open gaps: 2005-2007 configs rest on catalog text and the pattern (confirm from ECM labels); ZP37A transmission; ZZ79B / ZL45B are in the catalog but not TechInfo; no 2016-2019 Frontier bulletins were checked
+﻿VQ_Flasher Supported,record_type,model,model_year,ECU Size,Processor,latest_software_pn,latest_rom_id,older_or_service_pns_that_flash_to_it,drive,trans,cruise,vdc,emissions,fuel_or_other,techinfo_config,bulletins,source,notes,Checksum Layout
+,reference,,,,,,,,,,,,,,,,,"VQ_Flasher: this file is its write gate, so each row is updated here as more is learned, never in the program. A row marked Yes in the VQ_Flasher Supported column may be written: its latest_rom_id and each older revision in older_or_service_pns_that_flash_to_it (read as 1 + the suffix: 9BE2A = 19BE2A). The image and the ECU must report the same Cal ID, the image must be that row's ECU Size, and the image's loader and the ECU's loader must both carry that row's Processor. A Yes row needs ECU Size and Processor filled in and confirmed (not INF, and the Processor as the full chip text like SH705828N), or none of its Cal IDs is written. Each Cal ID also needs a checksum layout row marked Yes that lists it (record_type checksum layout): its checksums are recomputed by that layout, and a Yes Cal ID without one is not written. Reading, logging and diagnostics are never gated by Yes.",
+,reference,,,,,,,,,,,,,,,,,"VQ_Flasher: mark a row Yes only once that calibration is proven on a vehicle with VQ_Flasher (its checksum layout and write path checked). The program's write path handles 1 MB SH7058 ECUs; a Yes row outside that is refused with that reason, since that limit needs a program change, not a CSV change. Mark a checksum layout row Yes only once each of its checks is confirmed in the ECU's program and passes on a stock read.",
+Yes,checksum layout,Xterra+Frontier,2012,,,,19BE2A,,,,,,,,,,ECU,"Checksum layout of the 19BE2A program, proven on a vehicle (the stock read and every write since 2026-11-26). The whole-flash pair is checked by the routine at 0x216CA and the code self-test by 0x2186E; either one wrong sets P0605 at key-on. 9BE2B and 9BE2C are other programs: add them only once a read of each passes this layout",match 2255C=0002040C 22560=000224B0; loader entry=2614 sum16=B5A4 over 0-7FFF; CAL Sum16: sum16 at 8200 over 8202-1FFFF; APP Sum16: sum16 at 20000 over 20002-FFFFF; Integrity XOR: xor32 at 97AC over 8200-FFFFF skip 8200 20000 97B4; Integrity SUM: sum32 at 97B4 over 8200-FFFFF skip 8200 20000 97AC; CodeTest SUM: sum32 at 20404 over [2255C]-[22560]; CodeTest XOR: xor32 at 20408 over [2255C]-[22560]
+,checksum layout,Xterra+Frontier,2014,,,,19CJ3A,,,,,,,,,,ECU,"Checksum layout of the 19CJ3A program, found by searching a read of a 19CJ3A ECU (2026-12-15); all six checks are valid on it and each address was the only match. The whole-flash routine's constants at 0x21500 hold 0x96D8, 0x96E0, 0x8200, as 19BE2A's at 0x217A8 hold 0x97AC, 0x97B4, 0x8200. Not marked Yes: confirm both check routines in Ghidra first",match 156D4=0002040C 156D8=000221A4; loader entry=2470 sum16=60A0 over 0-7FFF; CAL Sum16: sum16 at 8200 over 8202-1FFFF; APP Sum16: sum16 at 20000 over 20002-FFFFF; Integrity XOR: xor32 at 96D8 over 8200-FFFFF skip 8200 20000 96E0; Integrity SUM: sum32 at 96E0 over 8200-FFFFF skip 8200 20000 96D8; CodeTest SUM: sum32 at 20404 over [156D4]-[156D8]; CodeTest XOR: xor32 at 20408 over [156D4]-[156D8]
+,calibration,Xterra,2005-2006,1 MB (INF),SH7058 (INF),23710-EA20B,1EA20B,EA200; EA20A,2WD,AT,Yes,,,,,,CAT,Catalog text: Xterra,
+,calibration,Xterra+Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA23B,1EA23B,EA215; EA23A,2WD,AT,No,,,,,,CAT+INF,,
+,calibration,Xterra+Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA24B,1EA24B,EA220; EA24A,4WD,AT,Yes,,,,,,CAT,,
+,calibration,Xterra,2005-2006,1 MB (INF),SH7058 (INF),23710-EA26B,1EA26B,EA265; EA26A,4WD,AT,No,,,,,,CAT,Catalog text: Xterra,
+,calibration,Xterra,2005-2006,1 MB (INF),SH7058 (INF),23710-EA63B,1EA63B,EA600; EA63A,2WD,MT,Yes,,,,,,CAT,Catalog text: Xterra,
+,calibration,Xterra+Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA64B,1EA64B,EA605; EA64A,2WD,MT,No,,,,,,CAT+INF,CAT text mixes Xterra and Frontier,
+,calibration,Xterra+Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA65B,1EA65B,EA665; EA65A,4WD,MT,Yes,,,,,,CAT,,
+,calibration,Xterra,2005-2006,1 MB (INF),SH7058 (INF),23710-EA66B,1EA66B,EA670; EA66A,4WD,MT,No,,,,,,CAT,Catalog text: Xterra,
+,calibration,Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA21B,1EA21B,EA205; EA21A,2WD,AT,Yes,,,,,,CAT (low),Catalog text says Frontier; Pair of Xterra EA20; RomRaider def exists for 1EA21A,
+,calibration,Frontier,2005-2006,1 MB (INF),SH7058 (INF),23710-EA29B,1EA29B,EA280; EA29A,2WD,MT,Yes,,,,,,CAT (low),Catalog text says Frontier,
+,calibration,Xterra or Frontier (unclear),2005-2006,1 MB (INF),SH7058 (INF),23710-EA22B,1EA22B,EA210; EA22A,?,?,No,,,,,,CAT (low),Model unclear,
+,calibration,Xterra or Frontier (unclear),2005-2006,1 MB (INF),SH7058 (INF),23710-EA28B,1EA28B,EA275; EA28A,2WD,MT,Yes,,,,,,CAT (low),Model unclear,
+,calibration,Frontier,2005,1 MB (INF),SH7058 (INF),23710-EA25B,1EA25B,EA260; EA25A,4WD (INF),AT (INF),Yes,No,,,,,CAT+INF,"CAT: exc. ESC, exc. active diff, cruise",
+,calibration,Frontier,2005,1 MB (INF),SH7058 (INF),23710-EA27B,1EA27B,EA270; EA27A,4WD,AT,No,,,,,,CAT,Pair of Xterra EA26,
+,calibration,Frontier,2005,1 MB (INF),SH7058 (INF),23710-EA67B,1EA67B,EA675; EA67A,4WD,MT (INF),Yes,,,,,,CAT+INF,Pair of Xterra EA65,
+,calibration,Frontier,2005,1 MB (INF),SH7058 (INF),23710-EA68B,1EA68B,EA680; EA68A,4WD,MT,No,,,,,,CAT,Pair of Xterra EA66,
+,excluded,Frontier,2005-2010,,,EA00-EA03; ZP00-ZP03; ZP60-ZP63; ZS10-ZS13; 9BF1/3/5/7,,,,,,,,,,,TI+CAT,"QR25DE 4-cylinder Frontier ECMs, left out",
+,calibration,Xterra+Frontier,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP12A,1ZP12A,,2WD,MT,Yes,,,,,,CAT,Catalog says cruise - an exception to the even = no-cruise pattern,
+,calibration,Xterra,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP13A,1ZP13A,,2WD,MT,Yes,,,,,,CAT,,
+,calibration,Xterra,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP16A,1ZP16A,,2WD,AT,No,,,,,,CAT,,
+,calibration,Xterra,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP17A,1ZP17A,,2WD,AT,Yes,,,,,,CAT,,
+,calibration,Xterra,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP32A,1ZP32A,,4WD,MT,No,,,,,,CAT,,
+,calibration,Xterra+Frontier,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP33A,1ZP33A,ZP33B,4WD,MT,Yes,,,,,,CAT+RR,RomRaider: X-Terra/Frontier 05-07 MT,
+,calibration,Xterra,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP36A,1ZP36A,,4WD,AT,No,,,,,,CAT,,
+,calibration,Xterra+Frontier,2006 (INF),1 MB (INF),SH7058 (INF),23710-ZP37A,1ZP37A,ZP37B,4WD,AT? (conflict),Yes,,,,,,CAT vs RR,Catalog says A/T; RomRaider says MT; The Xterra/Frontier numbering pattern (6/7 = Xterra A/T) supports A/T,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP10A,1ZP10A,,2WD,MT,No,,,,,,CAT,No supersession found,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP11A,1ZP11A,,2WD (INF),MT (INF),Yes,,,,,,CAT+INF,"CAT: cruise, no active diff",
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP14A,1ZP14A,,2WD,AT,No,,,,,,CAT,,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP15A,1ZP15A,,2WD (INF),AT (INF),Yes,,,,,,CAT+INF,,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP30A,1ZP30A,,4WD,MT,No,,,,,,CAT,,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP31A,1ZP31A,,4WD,MT (INF),Yes,No,,,,,CAT+INF,"CAT: 4WD, cruise, no dynamic control",
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP34A,1ZP34A,,4WD,AT,No,No,,,,,CAT,,
+,calibration,Frontier,2006,1 MB (INF),SH7058 (INF),23710-ZP35A,1ZP35A,,4WD (INF),AT (INF),Yes,No,,,,,CAT+INF,,
+,calibration,Xterra,2007 early (to 09/2006),1 MB (INF),SH7058 (INF),23710-ZP50D,1ZP50D,,4WD,AT,Yes,,,,,,CAT,"Not in TechInfo; TechInfo ZP50A/B (flash to ZP50C/E) fit the 2007 Pathfinder per the catalog, not the Xterra",
+,calibration,Xterra,2007 early (to 09/2006),1 MB (INF),SH7058 (INF),23710-ZP52D,1ZP52D,,4WD,MT,Yes,,,,,,CAT,Not in TechInfo,
+,calibration,Xterra,2007 early (to 09/2006),1 MB (INF),SH7058 (INF),23710-ZP54D,1ZP54D,,2WD,AT,Yes,,,,,,CAT,Not in TechInfo,
+,calibration,Xterra,2007 early (to 09/2006),1 MB (INF),SH7058 (INF),23710-ZP56D,1ZP56D,,2WD,MT,Yes,,,,,,CAT+INF,Not in TechInfo,
+,calibration,Xterra+Frontier,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP51C,1ZP51C,ZP51A,4WD,AT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP51E,1ZP51E,ZP51B,4WD,AT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra+Frontier,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP53C,1ZP53C,ZP53A,4WD,MT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP53E,1ZP53E,ZP53B,4WD,MT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP55C,1ZP55C,ZP55A,2WD,AT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP55E,1ZP55E,ZP55B,2WD,AT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra+Frontier,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP57C,1ZP57C,ZP57A,2WD,MT,Yes,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Xterra,2007-2008,1 MB (INF),SH7058 (INF),23710-ZP57E,1ZP57E,ZP57B,2WD,MT,No,,,,Caution! Use ONLY with NTB08-103,NTB08-103,TI+CAT,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP52C,1ZP52C,ZP52A,4WD,AT (INF),Yes,,,,,NTB08-103,TI+CAT+INF,TechInfo: use ONLY with NTB08-103,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP52E,1ZP52E,ZP52B,4WD,AT (INF),No (INF),,,,,NTB08-103,TI+CAT+INF,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP54C,1ZP54C,ZP54A,4WD,MT,Yes (INF),,,,,NTB08-103,TI+CAT+INF,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP54E,1ZP54E,ZP54B,4WD,MT,No,,,,,NTB08-103,TI+CAT,"CAT: 4wd manual, without cruise, with ABLS",
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP56C,1ZP56C,ZP56A,2WD,AT,Yes,,,,,NTB08-103,TI+CAT,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP56E,1ZP56E,ZP56B,2WD,AT,No,,,,,NTB08-103,TI+CAT,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP58C,1ZP58C,ZP58A,2WD,MT,Yes (INF),,,,,NTB08-103,TI+CAT+INF,,
+,calibration,Frontier,2007,1 MB (INF),SH7058 (INF),23710-ZP58E,1ZP58E,ZP58B,2WD,MT,No,,,,,NTB08-103,TI+CAT,,
+,calibration,Xterra+Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS40B,1ZS40B,ZS40A; ZS02A; ZS02C,4WD,AT,Yes,Yes,,,N50D40 08MY VQ40DE 4WD AT ASCD VDC,,TI,,
+,calibration,Xterra+Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS44B,1ZS44B,ZS44A; ZS04A; ZS04C,4WD,MT,Yes,Yes,,,N50D40 08MY VQ40DE 4WD MT ASCD VDC,,TI,,
+,calibration,Xterra+Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS20B,1ZS20B,ZS20A; ZS06A; ZS06C,2WD,AT,Yes,Yes,,,N50D40 08MY VQ40DE 2WD AT ASCD VDC,,TI,,
+,calibration,Xterra+Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS24B,1ZS24B,ZS24A; ZS08A; ZS08C,2WD,MT,Yes,Yes,,,N50D40 08MY VQ40DE 2WD MT ASCD VDC,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS41B,1ZS41B,ZS41A; ZS02B; ZS02D,4WD,AT,No,Yes,,,D40 08MY 4WD AT VDC,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS42B,1ZS42B,ZS42A; ZS03A; ZS03C,4WD,AT,Yes,No,,,D40 08MY 4WD AT ASCD,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS43B,1ZS43B,ZS43A; ZS03B; ZS03D,4WD,AT,No,No,,,D40 08MY 4WD AT,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS45B,1ZS45B,ZS45A; ZS04B; ZS04D,4WD,MT,No,Yes,,,D40 08MY 4WD MT VDC,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS46B,1ZS46B,ZS46A; ZS05A; ZS05C,4WD,MT,Yes,No,,,D40 08MY 4WD MT ASCD,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS47B,1ZS47B,ZS47A; ZS05B; ZS05D,4WD,MT,No,No,,,D40 08MY 4WD MT,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS21B,1ZS21B,ZS21A; ZS06B; ZS06D,2WD,AT,No,Yes,,,D40 08MY 2WD AT VDC,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS22B,1ZS22B,ZS22A; ZS07A; ZS07C,2WD,AT,Yes,No,,,D40 08MY 2WD AT ASCD,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS23B,1ZS23B,ZS23A; ZS07B; ZS07D,2WD,AT,No,No,,,D40 08MY 2WD AT,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS25B,1ZS25B,ZS25A; ZS08B; ZS08D,2WD,MT,No,Yes,,,D40 08MY 2WD MT VDC,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS26B,1ZS26B,ZS26A; ZS09A; ZS09C,2WD,MT,Yes,No,,,D40 08MY 2WD MT ASCD,,TI,,
+,calibration,Frontier,2008,1 MB (INF),SH7058 (INF),23710-ZS27B,1ZS27B,ZS27A; ZS09B; ZS09D,2WD,MT,No,No,,,D40 08MY 2WD MT,,TI,,
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL30B,1ZL30B,ZL30A; ZL00A,4WD,AT,Yes,Yes,NAM,,NAM N50D40 09MY 4WD AT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif.,
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL32B,1ZL32B,ZL32A; ZL00C,4WD,AT,Yes,Yes,FED,,FED N50D40 09MY 4WD AT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL31B,1ZL31B,ZL31A; ZL02A,4WD,MT,Yes,Yes,NAM,,NAM N50D40 09MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif.,
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL33B,1ZL33B,ZL33A; ZL02C,4WD,MT,Yes,Yes,FED,,FED N50D40 09MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL04B,1ZL04B,ZL04A,2WD,AT,Yes,Yes,NAM,,NAM N50D40 09MY 2WD AT 2ROW ASCD VDC,,TI,,
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL04D,1ZL04D,ZL04C,2WD,AT,Yes,Yes,FED,,FED N50D40 09MY 2WD AT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL06B,1ZL06B,ZL06A,2WD,MT,Yes,Yes,NAM,,NAM N50D40 09MY 2WD MT 2ROW ASCD VDC,,TI,,
+,calibration,Xterra+Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL06D,1ZL06D,ZL06C,2WD,MT,Yes,Yes,FED,,FED N50D40 09MY 2WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict),
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL60B,1ZL60B,ZL60A; ZL01A,4WD,AT,Yes,No,NAM,,D40 4WD AT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL64B,1ZL64B,ZL64A; ZL01C,4WD,AT,Yes,No,FED,,D40 4WD AT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL61B,1ZL61B,ZL61A; ZL01B,4WD,AT,No,No,NAM,,D40 4WD AT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL65B,1ZL65B,ZL65A; ZL01D,4WD,AT,No,No,FED,,D40 4WD AT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL62B,1ZL62B,ZL62A; ZL03A,4WD,MT,Yes,No,NAM,,D40 4WD MT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL66B,1ZL66B,ZL66A; ZL03C,4WD,MT,Yes,No,FED,,D40 4WD MT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL63B,1ZL63B,ZL63A; ZL03B,4WD,MT,No,No,NAM,,D40 4WD MT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL67B,1ZL67B,ZL67A; ZL03D,4WD,MT,No,No,FED,,D40 4WD MT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL28A,1ZL28A,ZL05A,2WD,AT,Yes,No,NAM,,D40 2WD AT ASCD,,TI,"In 2009 the 2WD Frontier-only letter is a variant, not a revision (ZL28A/B/C/D = NAM cruise / NAM / FED cruise / FED); same for ZL29",
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL28B,1ZL28B,ZL05B,2WD,AT,No,No,NAM,,D40 2WD AT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL28C,1ZL28C,ZL05C,2WD,AT,Yes,No,FED,,D40 2WD AT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL28D,1ZL28D,ZL05D,2WD,AT,No,No,FED,,D40 2WD AT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL29A,1ZL29A,ZL07A,2WD,MT,Yes,No,NAM,,D40 2WD MT ASCD,,TI,See ZL28A: letter = variant,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL29B,1ZL29B,ZL07B,2WD,MT,No,No,NAM,,D40 2WD MT,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL29C,1ZL29C,ZL07C,2WD,MT,Yes,No,FED,,D40 2WD MT ASCD,,TI,,
+,calibration,Frontier,2009,1 MB (INF),SH7058 (INF),23710-ZL29D,1ZL29D,ZL07D,2WD,MT,No,No,FED,,D40 2WD MT,,TI,,
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZL87A,1ZL87A,ZZ70A; ZZ70C,4WD,AT,Yes,,50S,,N50/D40 10MY VQ40DE 50S AT 4WD ASCD,NTB13-021,TI+TSB,,
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ70E,1ZZ70E,ZZ70B; ZZ70D,4WD,AT,Yes,,50S,,N50/D40 10MY VQ40DE 50S AT 4WD ASCD,NTB13-021,TI+TSB,B-chain (07/26/2010 running change),
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZL48A,1ZL48A,ZZ82A; ZZ82C,4WD,AT,Yes,,FED,,N50/D40 10MY VQ40DE FED AT 4WD ASCD,NTB13-021,TI+TSB,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ82E,1ZZ82E,ZZ82B; ZZ82D,4WD,AT,Yes,,FED,,N50/D40 10MY VQ40DE FED AT 4WD ASCD,NTB13-021,TI+TSB,B-chain,
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ73C,1ZZ73C,ZZ73A,4WD,MT,Yes,Yes,50S,,50S N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Exc.Calif. (conflict),
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ73D,1ZZ73D,ZZ73B,4WD,MT,Yes,Yes,50S,,50S N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,B-chain,
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ85C,1ZZ85C,ZZ85A,4WD,MT,Yes,Yes,FED,,FED N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ85D,1ZZ85D,ZZ85B,4WD,MT,Yes,Yes,FED,,FED N50D40 10MY 4WD MT 2ROW ASCD VDC,,TI,B-chain,
+,calibration,Xterra+Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ79C,1ZZ79C,ZZ79A,2WD,MT,Yes,Yes,50S,,50S N50D40 10MY 2WD MT 2ROW ASCD VDC,,TI,Catalog also lists ZZ79B (not in TI),
+,calibration,Xterra+Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZL45C,1ZL45C,ZL45A,2WD,MT,Yes,Yes,FED,,FED N50D40 10MY 2WD MT 2ROW ASCD VDC,,TI,Catalog also lists ZL45B (not in TI),
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZL88A,1ZL88A,ZZ76A; ZZ76C,2WD,AT,Yes,,50S,,D40 10MY VQ40DE 50S AT 2WD ASCD,NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra,
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ76E,1ZZ76E,ZZ76B; ZZ76D,2WD,AT,Yes,,50S,,D40 10MY VQ40DE 50S AT 2WD ASCD,NTB13-021,TI+CAT,B-chain,
+,calibration,Xterra+Frontier,2010 (to 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZL49A,1ZL49A,ZZ88A; ZZ88C,2WD,AT,Yes,,FED,,D40 10MY VQ40DE FED AT 2WD ASCD,NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra,
+,calibration,Xterra+Frontier,2010.75 (from 07/26/2010),1 MB (INF),SH7058 (INF),23710-ZZ88E,1ZZ88E,ZZ88B; ZZ88D,2WD,AT,Yes,,FED,,D40 10MY VQ40DE FED AT 2WD ASCD,NTB13-021,TI+CAT,B-chain,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ83D,1ZZ83D,ZZ83A; ZZ83C,4WD,AT,No,,50S,,D40 AT 4WD,NTB13-021,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ84D,1ZZ84D,ZZ84A; ZZ84C,4WD,AT,No,,FED,,D40 AT 4WD,NTB13-021,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ89D,1ZZ89D,ZZ89A; ZZ89C,2WD,AT,No,,50S,,D40 AT 2WD,NTB13-021,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZL44D,1ZL44D,ZL44A; ZL44C,2WD,AT,No,,FED,,D40 AT 2WD,NTB13-021,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ75C,1ZZ75C,ZZ75A,4WD,MT,No,Yes,50S,,D40 4WD MT VDC,,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ75D,1ZZ75D,ZZ75B,4WD,MT,No,Yes,50S,,D40 4WD MT VDC,,TI,B-chain,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ87C,1ZZ87C,ZZ87A,4WD,MT,No,Yes,FED,,D40 4WD MT VDC,,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZZ81C,1ZZ81C,ZZ81A,2WD,MT,No,Yes,50S,,D40 2WD MT VDC,,TI,,
+,calibration,Frontier,2010,1 MB (INF),SH7058 (INF),23710-ZL47C,1ZL47C,ZL47A,2WD,MT,No,Yes,FED,,D40 2WD MT VDC,,TI,,
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA0B,19BA0B,9BA0A,4WD,AT,Yes,,50S,,N50/D40 11MY VQ40DE 50S AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,,
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-9CA1B,19CA1B,9CA1A,4WD,AT,Yes,,FED,,N50/D40 11MY VQ40DE FED AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA3B,19BA3B,9BA3A,4WD,MT,Yes,,50S,,N50/D40 11MY VQ40DE 50S MT 4WD ASCD,NTB12-051,TI+TSB,Catalog labels Exc.Calif. (conflict),
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL70B,1ZL70B,ZL70A,4WD,MT,Yes,,FED,,N50/D40 11MY VQ40DE FED MT 4WD ASCD,NTB12-051,TI+TSB,Catalog labels Calif. (conflict),
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL85B,1ZL85B,ZL85A,2WD,AT,Yes,,50S,,D40 11MY VQ40DE 50S AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra,
+,calibration,Xterra+Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL86B,1ZL86B,ZL86A,2WD,AT,Yes,,FED,,D40 11MY VQ40DE FED AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA2B,19BA2B,9BA2A,4WD,AT,No,,50S,,D40 AT 4WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9CA2B,19CA2B,9CA2A,4WD,AT,No,,FED,,D40 AT 4WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA4B,19BA4B,9BA4A,4WD,MT,No,,50S,,D40 MT 4WD,NTB12-051,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL71B,1ZL71B,ZL71A,4WD,MT,No,,FED,,D40 MT 4WD,NTB12-051,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA5B,19BA5B,9BA5A,2WD,AT,Yes,,50S,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL72B,1ZL72B,ZL72A,2WD,AT,Yes,,FED,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA7B,19BA7B,9BA7A,2WD,AT,No,,50S,,D40 AT 2WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL73B,1ZL73B,ZL73A,2WD,AT,No,,FED,,D40 AT 2WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA8B,19BA8B,9BA8A,2WD,MT,Yes,,50S,,D40 MT 2WD ASCD,NTB12-051,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL74B,1ZL74B,ZL74A,2WD,MT,Yes,,FED,,D40 MT 2WD ASCD,NTB12-051,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-9BA9B,19BA9B,9BA9A,2WD,MT,No,,50S,,D40 MT 2WD,NTB12-051,TI,,
+,calibration,Frontier,2011,1 MB (INF),SH7058 (INF),23710-ZL75B,1ZL75B,ZL75A,2WD,MT,No,,FED,,D40 MT 2WD,NTB12-051,TI,,
+,calibration,Xterra+Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD0C,19BD0C,9BD0A; 9BD0B,4WD,AT,Yes,,50S,,N50/D40 12MY VQ40DE 50S AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,,
+,calibration,Xterra+Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE0C,19BE0C,9BE0A; 9BE0B,4WD,AT,Yes,,FED,,N50/D40 12MY VQ40DE FED AT 4WD ASCD,NTB12-051; NTB13-021,TI+TSB,,
+,calibration,Xterra+Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD2C,19BD2C,9BD2A; 9BD2B,4WD,MT,Yes,,50S,,N50/D40 12MY VQ40DE 50S MT 4WD ASCD,NTB12-051,TI+TSB,Also (wrongly) in A/T-only NTB13-021 table,
+Yes,calibration,Xterra+Frontier,2012,1 MB,SH705828N,23710-9BE2C,19BE2C,9BE2A; 9BE2B,4WD,MT (6-speed),Yes,,FED,,N50/D40 12MY VQ40DE FED MT 4WD ASCD,NTB12-051,TI+TSB+ECU,9BE2C is the latest revision; 9BE2A and 9BE2B flash to it. VQ_Flasher: proven on a vehicle on 19BE2A (calibration and full writes); 19BE2B / 19BE2C not yet written with it,
+,calibration,Xterra+Frontier,2012,1 MB (INF),SH7058 (INF),23710-9CD1C,19CD1C,9CD1A; 9CD1B,2WD,AT,Yes,,50S,,D40 12MY VQ40DE 50S AT 2WD ASCD,NTB12-051; NTB13-021,TI+CAT,TI labels D40 only; catalog fits Xterra,
+,calibration,Xterra+Frontier,2012,1 MB (INF),SH7058 (INF),23710-9CD2C,19CD2C,9CD2A; 9CD2B,2WD,AT,Yes,,FED,,D40 12MY VQ40DE FED AT 2WD ASCD,NTB12-051; NTB13-021,TI+INF+CAT,TI labels D40 only; Xterra 2WD Fed by elimination,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD1C,19BD1C,9BD1A; 9BD1B,4WD,AT,No,,50S,,D40 AT 4WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE1C,19BE1C,9BE1A; 9BE1B,4WD,AT,No,,FED,,D40 AT 4WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD3C,19BD3C,9BD3A; 9BD3B,4WD,MT,No,,50S,,D40 MT 4WD,NTB12-051,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE3C,19BE3C,9BE3A; 9BE3B,4WD,MT,No,,FED,,D40 MT 4WD,NTB12-051,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD4C,19BD4C,9BD4A; 9BD4B,2WD,AT,Yes,,50S,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE4C,19BE4C,9BE4A; 9BE4B,2WD,AT,Yes,,FED,,D40 AT 2WD ASCD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD5C,19BD5C,9BD5A; 9BD5B,2WD,AT,No,,50S,,D40 AT 2WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE5C,19BE5C,9BE5A; 9BE5B,2WD,AT,No,,FED,,D40 AT 2WD,NTB12-051; NTB13-021,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD6C,19BD6C,9BD6A; 9BD6B,2WD,MT,Yes,,50S,,D40 MT 2WD ASCD,NTB12-051,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE6C,19BE6C,9BE6A; 9BE6B,2WD,MT,Yes,,FED,,D40 MT 2WD ASCD,NTB12-051,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BD7C,19BD7C,9BD7A; 9BD7B,2WD,MT,No,,50S,,D40 MT 2WD,NTB12-051,TI,,
+,calibration,Frontier,2012,1 MB (INF),SH7058 (INF),23710-9BE7C,19BE7C,9BE7A; 9BE7B,2WD,MT,No,,FED,,D40 MT 2WD,NTB12-051,TI,,
+,calibration,Xterra+Frontier,2013,Unknown,Unknown,23710-9CF0C,19CF0C,9CF0A; 9CF0B,2WD,AT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM AT 2WD ASCD,NTB13-108a,TI+TSB,Blank 23710-9CF0A flashes to any 2013-2015 file,
+,calibration,Xterra+Frontier,2013,Unknown,Unknown,23710-9CF2C,19CF2C,9CF2A; 9CF2B,4WD,AT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM AT 4WD ASCD,NTB13-108a,TI+TSB,,
+,calibration,Xterra+Frontier,2013,Unknown,Unknown,23710-9CF4C,19CF4C,9CF4A; 9CF4B,4WD,MT,Yes,,NAM,,D40/N50 13MY VQ40DE NAM MT 4WD ASCD,NTB13-108a,TI+TSB,,
+,calibration,Frontier,2013,Unknown,Unknown,23710-9BF0C,19BF0C,9BF0A; 9BF0B,2WD,MT,Yes,,NAM,,D40 MT 2WD ASCD,NTB13-108a,TI,,
+,calibration,Frontier,2013,Unknown,Unknown,23710-9BF2C,19BF2C,9BF2A; 9BF2B,2WD,MT,No,,NAM,,D40 MT 2WD,NTB13-108a,TI,,
+,calibration,Frontier,2013,Unknown,Unknown,23710-9BF4C,19BF4C,9BF4A; 9BF4B,2WD,AT,No,,NAM,,D40 AT 2WD,NTB13-108a,TI,,
+,calibration,Frontier,2013,Unknown,Unknown,23710-9BF6C,19BF6C,9BF6A; 9BF6B,4WD,MT,No,,NAM,,D40 MT 4WD,NTB13-108a,TI,,
+,calibration,Frontier,2013,Unknown,Unknown,23710-9BF8C,19BF8C,9BF8A; 9BF8B,4WD,AT,No,,NAM,,D40 AT 4WD,NTB13-108a,TI,,
+,blank service ECM,Xterra+Frontier,2013-2015,Unknown,Unknown,23710-9CF0A,,,,,,,,,,,TI,Blank service ECM; flashes to any 2013-2015 file (9CF/9BF/9CJ/9CL). The Xterra notes recorded the 2015 blank as 23703-9CF0A; 23701-9BF/9CF/9CJ/9CL alternates also exist,
+,calibration,Xterra+Frontier,2014,Unknown,Unknown,23710-9CJ0B,19CJ0B,9CJ0A,2WD,MT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM MT 2WD VDC ASCD,NTB13-108a,TI+TSB,,
+,calibration,Xterra+Frontier,2014,Unknown,Unknown,23710-9CJ1B,19CJ1B,9CJ1A,2WD,AT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM AT 2WD VDC ASCD,NTB13-108a,TI+TSB,,
+,calibration,Xterra+Frontier,2014,Unknown,Unknown,23710-9CJ2B,19CJ2B,9CJ2A,4WD,MT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM MT 4WD VDC ASCD,NTB13-108a,TI+TSB,,
+,calibration,Xterra+Frontier,2014,1 MB,SH705828N,23710-9CJ3B,19CJ3B,9CJ3A,4WD,AT,Yes,Yes,NAM,,D40/N50 14MY VQ40DE NAM AT 4WD VDC ASCD,NTB13-108a,TI+TSB+ECU,ECU Size and Processor confirmed from a read of a 19CJ3A ECU (9CJ3B flashes into the same ECU). Its checksum layout is the 19CJ3A checksum layout row,
+,calibration,Xterra+Frontier,2015,Unknown,Unknown,23710-9CL0A,19CL0A,,2WD,MT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM MT 2WD VDC ASCD,,TI,Blank-ECM tab only,
+,calibration,Xterra+Frontier,2015,Unknown,Unknown,23710-9CL1A,19CL1A,,2WD,AT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM AT 2WD VDC ASCD,,TI,Blank-ECM tab only,
+,calibration,Xterra+Frontier,2015,Unknown,Unknown,23710-9CL2A,19CL2A,,4WD,MT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM MT 4WD VDC ASCD,,TI,Blank-ECM tab only,
+,calibration,Xterra+Frontier,2015,Unknown,Unknown,23710-9CL3A,19CL3A,,4WD,AT,Yes,Yes,NAM,,D40/N50 15MY VQ40DE NAM AT 4WD VDC ASCD,,TI,Blank-ECM tab only,
+,calibration,Frontier,2016,Unknown,Unknown,23710-9BN0D,19BN0D,9BN0A; 9BN0B; 9BN0C,2WD,AT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM AT 2WD VDC ASCD,,TI,Blank 23710-9BM0A; CIII+ tab maps C to B,
+,calibration,Frontier,2016,Unknown,Unknown,23710-9BN1D,19BN1D,9BN1A; 9BN1B; 9BN1C,2WD,MT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM MT 2WD VDC ASCD,,TI,,
+,calibration,Frontier,2016,Unknown,Unknown,23710-9BN2D,19BN2D,9BN2A; 9BN2B; 9BN2C,4WD,AT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM AT 4WD VDC ASCD,,TI,,
+,calibration,Frontier,2016,Unknown,Unknown,23710-9BN3D,19BN3D,9BN3A; 9BN3B; 9BN3C,4WD,MT,Yes,Yes,NAM,,D40 16MY VQ40DE OBD2 NAM MT 4WD VDC ASCD,,TI,,
+,blank service ECM,Frontier,2016-2017,Unknown,Unknown,23710-9BM0A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BN (2016) or 9BG (2017); 23701-9BNxA alternates also exist,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG0C,19BG0C,9BG0A; 9BG0B,2WD,AT,Yes,Yes,NAM,GAS,D40 17MY AT 2WD,,TI,Blank 23710-9BM0A also maps to 9BG,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG1C,19BG1C,9BG1A; 9BG1B,2WD,MT,Yes,Yes,NAM,GAS,D40 17MY MT 2WD,,TI,,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG2C,19BG2C,9BG2A; 9BG2B,4WD,AT,Yes,Yes,NAM,GAS,D40 17MY AT 4WD,,TI,,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG3C,19BG3C,9BG3A; 9BG3B,4WD,MT,Yes,Yes,NAM,GAS,D40 17MY MT 4WD,,TI,,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG4C,19BG4C,9BG4A; 9BG4B,2WD,AT,Yes,Yes,NAM,FFV,D40 17MY AT 2WD FFV,,TI,,
+,calibration,Frontier,2017,Unknown,Unknown,23710-9BG5C,19BG5C,9BG5A; 9BG5B,4WD,AT,Yes (ICC radar cruise),Yes,NAM,FFV,D40 17MY AT 4WD ICC FFV,,TI,,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP4C,19BP4C,9BP4A; 9BP4B,2WD,AT,Yes,Yes,NAM,GAS,D40 18MY AT 2WD GAS,,TI,Blank 23710-9BP1A,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP5B,19BP5B,9BP5A,2WD,MT,Yes,Yes,NAM,GAS,D40 18MY MT 2WD GAS,,TI,,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP6C,19BP6C,9BP6A; 9BP6B,4WD,AT,Yes,Yes,NAM,GAS,D40 18MY AT 4WD GAS,,TI,,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP7B,19BP7B,9BP7A,4WD,MT,Yes,Yes,NAM,GAS,D40 18MY MT 4WD GAS,,TI,,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP8C,19BP8C,9BP8A; 9BP8B,2WD,AT,Yes,Yes,NAM,FFV,D40 18MY AT 2WD FFV,,TI,,
+,calibration,Frontier,2018,Unknown,Unknown,23710-9BP9C,19BP9C,9BP9A; 9BP9B,4WD,AT,Yes,Yes,NAM,FFV,D40 18MY AT 4WD FFV,,TI,,
+,blank service ECM,Frontier,2018,Unknown,Unknown,23710-9BP1A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BP4-9BP9,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS2C,19BS2C,9BS2A; 9BS2B,2WD,AT,Yes,Yes,NAM,GAS,D40 19MY AT 2WD GAS,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS3C,19BS3C,9BS3A; 9BS3B,2WD,MT,Yes,Yes,NAM,GAS,D40 19MY MT 2WD GAS,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS4C,19BS4C,9BS4A; 9BS4B,4WD,AT,Yes,Yes,NAM,GAS,D40 19MY AT 4WD GAS,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS5C,19BS5C,9BS5A; 9BS5B,4WD,MT,Yes,Yes,NAM,GAS,D40 19MY MT 4WD GAS,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS6C,19BS6C,9BS6A; 9BS6B,2WD,AT,Yes,Yes,NAM,FFV,D40 19MY AT 2WD FFV,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS7C,19BS7C,9BS7A; 9BS7B,4WD,AT,Yes,Yes,NAM,FFV,D40 19MY AT 4WD FFV,,TI,,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS2D,19BS2D,,2WD,AT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY AT 2WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS3D,19BS3D,,2WD,MT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY MT 2WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS4D,19BS4D,,4WD,AT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY AT 4WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target,
+,calibration,Frontier,2019,Unknown,Unknown,23710-9BS5D,19BS5D,,4WD,MT,Yes,Yes,NAM,GAS; w/o VIAS,D40 19MY MT 4WD GAS w/o VIAS,,TI,Engine without the variable intake air system (VIAS); listed only as a blank-ECM target,
+,blank service ECM,Frontier,2019,Unknown,Unknown,23710-9BS0A,,,,,,,,,,,TI,Blank service ECM; flashes to 9BS2-9BS7 (including the D w/o VIAS revisions),
+,excluded,Frontier,2020-2021,,,23710-9BT6 to 9BT9,,,,,,,,,,,TI,"VQ38DD 3.8 direct-injection V6, not VQ40DE (blank 23703-9BT0A). TechInfo labels the first A record ""VQ40DE"" - a carryover. 9CL4-9CL7 are 2024 Frontier VQ38DD numbers, unrelated to the 2015 9CL0-9CL3",
+,reference,,,,,,,,,,,,,,,,,"ROM / CAL ID = ""1"" + the 5-character suffix of the 23710- part number (23710-9BE2A = 19BE2A). The stock 19BE2A image stores ""19BE2A00000"" at 0x8204 (confirmed on a stock read)",
+,reference,,,,,,,,,,,,,,,,,"The last letter is the software revision (9BE2A -> 9BE2B -> 9BE2C). latest_software_pn = the file CONSULT flashes today (TechInfo, queried 2026-12-05/07); repro file name = 23710 + suffix + .dat (e.g. 237109BE2C.dat)",
+,reference,,,,,,,,,,,,,,,,,"Service ECMs flash to a different software number (e.g. ZS02A -> ZS40B, ZL00A -> ZL30B, ZZ70A -> ZL87A); the catalog ""replaces"" direction is not the revision direction",
+,reference,,,,,,,,,,,,,,,,,emissions: FED = Federal 49-state (not California-legal); 50S = 50-state (California-legal); NAM = all states (one calibration per drive/trans from 2013),
+,reference,,,,,,,,,,,,,,,,,Emissions conflict 2009-2011: the parts catalog labels Calif./Exc.Calif. opposite to TechInfo for 2009-2011 4WD and 2010; TechInfo is trusted (a FED calibration cannot be the California one). A truck's under-hood VECI label would settle it,
+,reference,,,,,,,,,,,,,,,,,"model: Xterra+Frontier = identical software in both (TechInfo ""N50/D40"" or ""D40/N50""). TechInfo labels the 2010-2012 2WD AT ASCD cals D40 only, but the catalog fits them to the Xterra",
+,reference,,,,,,,,,,,,,,,,,Equipment codes: ASCD = cruise; VDC = stability control; ICC = radar cruise; FFV = flex-fuel; GAS = gasoline only; VIAS = variable intake air system; 2ROW appears in the 2009-2010 TechInfo strings (meaning not confirmed),
+,reference,,,,,,,,,,,,,,,,,source: TI = Nissan TechInfo repro database (best); TSB = Nissan bulletin table; CAT = parts-catalog text; RR = RomRaider ROM list; INF = inferred from the numbering pattern; ECU = confirmed from a read of a vehicle's ECU. (INF) in a cell = that cell is inferred,
+,reference,,,,,,,,,,,,,,,,,"ECU Size and Processor: the ECU's flash size (1 MB = 1,048,576 bytes) and the chip text in its loader (SH705828N on 19BE2A, at 0x50D2). The chip sets the size: SH7055 = 512 KB, SH7058 = 1 MB, SH7059 = 1.5 MB; later SH725xx chips are 1.25-2 MB. A Processor cell is the full chip text (SH705828N) or just the family (SH7058). 19BE2A is confirmed from a vehicle's ECU (9BE2B and 9BE2C flash into the same ECU). 2005-2012 are inferred SH7058 / 1 MB: every public Nissan ROM definition from 2005 on is one. 19CJ3A (2014) is confirmed SH705828N / 1 MB from a read of its ECU; the other 2013-2019 rows are Unknown until one is read. VQ_Flasher sizes a read by the chip when it knows it; otherwise by ECU Size from this file (the ECU's Cal ID row, or a row whose Processor is the ECU's exact chip text), confirmed on the ECU. For a write they are the gate: a Yes row needs both, confirmed",
+,reference,,,,,,,,,,,,,,,,,"Checksum Layout (on checksum layout rows): where one ECU program keeps its checksums. latest_rom_id lists the Cal IDs it is for (; between several). Yes in VQ_Flasher Supported means it is proven, so a write may use it. The cell is clauses separated by ';'. 'match ADDR=VALUE ...' lists 32-bit words the program holds (its fingerprint). 'Name: FORMULA at ADDR over START-END skip ADDR ...' is one check: FORMULA is sum16, sum32 or xor32, ADDR is where the ECU keeps the expected value, START-END are the words it covers, and either end may be [CELL], the address held in that cell. Numbers are hex. 'loader entry=ADDR sum16=VALUE over START-END' (optional) gives the program's recovery loader for the Loader check: its start address (the word at 0x0) and the Sum16 of the loader block, taken from a stock read of that ECU; without it the Loader check shows the loader but cannot compare it. A read is checked with the layout that lists its Cal ID, or whose match words it holds. Settings > Checksum layouts > Find in a file (or --find-checksums FILE) searches a .bin and prints a cell",
+,reference,,,,,,,,,,,,,,,,,"Numbering pattern 2005-2007: Xterra and Frontier cals sit in pairs within a family. 2006: ZP1x = 2WD, ZP3x = 4WD; 0/1 Frontier MT, 2/3 Xterra MT, 4/5 Frontier AT, 6/7 Xterra AT; even = no cruise, odd = cruise. 2007: ZP5x odd = Xterra, even = Frontier",
+,reference,,,,,,,,,,,,,,,,,From 2014 every calibration includes cruise and VDC; FFV and ICC variants start in 2017; the VQ40DE Frontier ends with MY2019,
+,reference,,,,,,,,,,,,,,,,,TechInfo public API (no login; worked via JS fetch from a nissan-techinfo.com page): https://techinfo.tweddletech.net/api/ecu/repro/search?tab=ciiip&prefix=23710&suffix=9BE2A  (tab = ciiip|blank|cii|c4; .../options?tab=ciiip&level=suffix&prefix=23710 lists all suffixes),
+,reference,,,,,,,,,,,,,,,,,"Bulletins: NTB12-051 (MIL P0101) https://static.nhtsa.gov/odi/tsbs/2014/SB-10044780-2778.pdf ; NTB13-021b (idle vibration, AT) https://static.nhtsa.gov/odi/tsbs/2017/MC-10109200-9999.pdf ; NTB13-108a (P0139/P0159) https://static.nhtsa.gov/odi/tsbs/2014/MC-10192322-9999.pdf ; NTB08-103 governs every ZP5x reflash (contents not found); NTB15-055: the CVN recalculates after a reflash (about 22 min idle speeds it up)",
+,reference,,,,,,,,,,,,,,,,,Other sources: https://parts.nissanusa.com ; https://www.nissanpartsdeal.com (Xterra and Frontier ECM catalogs) ; RomRaider stock ROM list https://www.romraider.com/forum/viewtopic.php?t=11098,
+,reference,,,,,,,,,,,,,,,,,Open gaps: 2005-2007 configs rest on catalog text and the pattern (confirm from ECM labels); ZP37A transmission; ZZ79B / ZL45B are in the catalog but not TechInfo; no 2016-2019 Frontier bulletins were checked,

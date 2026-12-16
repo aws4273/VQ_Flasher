@@ -391,12 +391,21 @@ def _mk_base():
         base[a] = 0xFF
     for a in range(0x13CF8, 0x13CF8 + 0x10):
         base[a] = 0xFF
-    for cell, val in ecu_profile.CODETEST_PTRS:        # the code self-test's own range pointers, as in the real ROM
+    for cell, val in ecu_profile.selftest_layout()["match"]:   # the code self-test's range pointers, as in the ROM
         ecu_profile._write32(base, cell, val)
     return ecu_profile.patch_checksums(base)
 
 
 def selftest():
+    keep = ecu_profile.checksum_layouts()
+    ecu_profile.set_checksum_layouts([ecu_profile.selftest_layout()])   # the 19BE2A layout, matched by fingerprint
+    try:
+        _selftest()
+    finally:
+        ecu_profile.set_checksum_layouts(keep)
+
+
+def _selftest():
     import base64 as b64
     enc = lambda b: b64.b64encode(b).decode()
     base = _mk_base()
